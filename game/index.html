@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜市大亨 · Night Market Tycoon</title>
+<style>
+  :root{
+    --bg:#141021; --panel:#1f1830; --panel2:#261d3d; --line:#3a2f5c;
+    --text:#f5efff; --muted:#b9aed6; --gold:#ffc312; --green:#2ed573;
+    --red:#ff4757; --blue:#48dbfb; --pink:#f368e0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%, #2c1e55 0%, var(--bg) 55%);
+    color:var(--text); font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    overflow:hidden; user-select:none;
+  }
+  #app{height:100vh; display:flex; flex-direction:column; max-width:1460px; margin:0 auto; padding:10px 14px 12px;}
+  /* ---------- top bar ---------- */
+  #topbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 4px 10px;}
+  #logo{font-size:26px; font-weight:900; letter-spacing:2px; color:var(--gold);
+    text-shadow:0 0 18px rgba(255,195,18,.45); white-space:nowrap;}
+  #logo small{display:block; font-size:10px; letter-spacing:4px; color:var(--muted); font-weight:400;}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:6px 14px; min-width:118px;}
+  .stat .k{font-size:11px; color:var(--muted); letter-spacing:1px;}
+  .stat .v{font-size:20px; font-weight:800; line-height:1.15;}
+  .stat .v small{font-size:12px; color:var(--muted); font-weight:400;}
+  #stat-money .v{color:var(--gold);}
+  #stat-rep .v{color:var(--pink);}
+  #goal{margin-left:auto; text-align:right; font-size:12px; color:var(--muted); line-height:1.5;}
+  #goal b{color:var(--gold); font-size:14px;}
+  #goalbar{width:190px; height:8px; background:#0d0a18; border-radius:99px; overflow:hidden; margin-top:3px; border:1px solid var(--line);}
+  #goalfill{height:100%; width:0%; background:linear-gradient(90deg,#ff9f43,var(--gold)); transition:width .4s;}
+  .iconbtn{background:var(--panel); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; width:38px; height:38px; font-size:18px; cursor:pointer;}
+  .iconbtn:hover{border-color:var(--gold);}
+  /* ---------- main layout ---------- */
+  #main{flex:1; display:flex; gap:12px; min-height:0;}
+  #market{flex:1; position:relative; background:
+      linear-gradient(180deg,#241a3e 0%, #1a1330 60%, #17102a 100%);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden; min-width:0;}
+  #skyline{position:absolute; left:0; right:0; top:0; height:64px; display:flex;
+    align-items:flex-end; justify-content:space-around; opacity:.9; pointer-events:none;
+    font-size:34px; letter-spacing:6px; padding:0 20px;}
+  #skyline span{filter:drop-shadow(0 0 8px rgba(255,195,18,.35));}
+  #marketTitle{position:absolute; top:8px; left:14px; font-size:13px; color:var(--muted); letter-spacing:2px; z-index:3;}
+  #dayPhase{position:absolute; top:8px; right:14px; font-size:13px; color:var(--gold); z-index:3; font-weight:700;}
+  #plots{position:absolute; left:16px; right:16px; top:70px; bottom:118px;
+    display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:1fr 1fr; gap:12px;}
+  .plot{position:relative; border:2px dashed #4a3d73; border-radius:14px; cursor:pointer;
+    background:rgba(255,255,255,.03); display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:2px; transition:all .15s; overflow:hidden;}
+  .plot:hover{border-color:var(--gold); background:rgba(255,195,18,.06);}
+  .plot.selected{border-color:var(--gold); border-style:solid; box-shadow:0 0 0 3px rgba(255,195,18,.25), 0 0 22px rgba(255,195,18,.25);}
+  .plot .plus{font-size:34px; color:#6b5b9e; line-height:1;}
+  .plot .hint{font-size:12px; color:#8a7cb5;}
+  .plot.built{border-style:solid; border-color:#54467f; background:var(--panel2); cursor:pointer;}
+  .plot.built:hover{border-color:var(--gold);}
+  .plot .bicon{font-size:44px; line-height:1; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));}
+  .plot .bname{font-size:14px; font-weight:700;}
+  .plot .blvl{font-size:11px; color:var(--gold); letter-spacing:1px;}
+  .plot .bmeta{font-size:11px; color:var(--muted);}
+  .plot .queue{position:absolute; top:6px; right:8px; background:#0d0a18; border:1px solid var(--line);
+    border-radius:99px; font-size:11px; padding:1px 8px; color:var(--blue);}
+  .plot .staffdot{position:absolute; top:6px; left:8px; font-size:15px;}
+  .plot .qbar{position:absolute; left:10px; right:10px; bottom:8px; height:5px; background:#0d0a18; border-radius:99px; overflow:hidden;}
+  .plot .qbar i{display:block; height:100%; background:var(--green); width:0%;}
+  /* walkway */
+  #walkway{position:absolute; left:0; right:0; bottom:0; height:104px;
+    background:linear-gradient(180deg,#241a3e,#120d20);
+    border-top:2px solid #3a2f5c;}
+  #walkway::before{content:""; position:absolute; left:0; right:0; top:34px;
+    border-top:2px dashed #4a3d73;}
+  #walkway::after{content:"🚶 顾客通道 · 顾客会自己走进有空位的摊位消费"; position:absolute; left:14px; top:6px;
+    font-size:11px; color:#6b5b9e; letter-spacing:1px;}
+  .cust{position:absolute; font-size:26px; line-height:1; z-index:5; transition:none;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); text-align:center; width:34px; margin-left:-17px;}
+  .cust .mood{position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:13px;}
+  .cust .pat{position:absolute; top:-7px; left:2px; right:2px; height:3px; background:#0d0a18; border-radius:99px; overflow:hidden;}
+  .cust .pat i{display:block; height:100%; background:var(--green);}
+  .cust .pay{position:absolute; top:-26px; left:50%; transform:translateX(-50%);
+    font-size:12px; font-weight:800; color:var(--gold); animation:floatup 1s forwards;}
+  @keyframes floatup{from{opacity:1; margin-top:0;} to{opacity:0; margin-top:-16px;}}
+  /* ---------- side panel ---------- */
+  #side{width:330px; flex:none; background:var(--panel); border:1px solid var(--line);
+    border-radius:16px; display:flex; flex-direction:column; overflow:hidden;}
+  #tabs{display:flex; border-bottom:1px solid var(--line);}
+  #tabs button{flex:1; background:none; border:none; color:var(--muted); font-size:14px;
+    font-weight:700; padding:12px 0; cursor:pointer; border-bottom:3px solid transparent;}
+  #tabs button.on{color:var(--gold); border-bottom-color:var(--gold);}
+  #panel{flex:1; overflow-y:auto; padding:12px;}
+  #panel::-webkit-scrollbar{width:6px;}
+  #panel::-webkit-scrollbar-thumb{background:#3a2f5c; border-radius:99px;}
+  .panelTitle{font-size:13px; color:var(--muted); margin-bottom:10px; line-height:1.6;}
+  .bcard{background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; margin-bottom:10px; cursor:pointer; transition:all .12s;}
+  .bcard:hover{border-color:var(--gold);}
+  .bcard.disabled{opacity:.45; cursor:not-allowed;}
+  .bcard .row1{display:flex; align-items:center; gap:8px;}
+  .bcard .ic{font-size:28px;}
+  .bcard .nm{font-size:15px; font-weight:800;}
+  .bcard .cost{margin-left:auto; font-size:16px; font-weight:800; color:var(--gold);}
+  .bcard .desc{font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5;}
+  .bcard .nums{display:flex; gap:12px; font-size:12px; margin-top:6px; color:var(--text);}
+  .bcard .nums b{color:var(--green);}
+  .actionRow{display:flex; gap:8px; margin:4px 0 12px;}
+  .btn{flex:1; border:none; border-radius:10px; padding:10px 6px; font-size:14px; font-weight:800;
+    cursor:pointer; color:#1a1330;}
+  .btn.gold{background:var(--gold);} .btn.green{background:var(--green);} .btn.red{background:var(--red); color:#fff;}
+  .btn.ghost{background:#332a52; color:var(--text); border:1px solid var(--line);}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.big{padding:13px 6px; font-size:16px;}
+  .staffrow,.custrow{display:flex; align-items:center; gap:10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:13px;}
+  .staffrow .av,.custrow .av{font-size:22px;}
+  .staffrow .who,.custrow .who{flex:1; line-height:1.5;}
+  .staffrow .who small,.custrow .who small{display:block; color:var(--muted); font-size:11px;}
+  .tag{font-size:11px; padding:2px 8px; border-radius:99px; background:#0d0a18; border:1px solid var(--line);}
+  .tag.work{color:var(--green); border-color:var(--green);}
+  .tag.idle{color:var(--muted);}
+  .tag.happy{color:var(--gold); border-color:var(--gold);}
+  .tag.angry{color:var(--red); border-color:var(--red);}
+  #log{border-top:1px solid var(--line); max-height:132px; overflow-y:auto; padding:10px 12px; font-size:12px; line-height:1.9; color:var(--muted);}
+  #log div b{color:var(--gold);}
+  /* ---------- bottom bar ---------- */
+  #bottombar{display:flex; align-items:center; gap:12px; margin-top:12px;}
+  #dayProgress{flex:1; height:14px; background:#0d0a18; border:1px solid var(--line); border-radius:99px; overflow:hidden;}
+  #dayFill{height:100%; width:0%; background:linear-gradient(90deg,#48dbfb,#1dd1a1); transition:width .3s linear;}
+  #clock{font-size:13px; color:var(--muted); white-space:nowrap;}
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(10,6,20,.82); backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; z-index:50;}
+  .overlay.hidden{display:none;}
+  .card{background:linear-gradient(180deg,#2a2144,#1c1533); border:1px solid var(--line);
+    border-radius:20px; padding:28px 30px; width:560px; max-width:92vw; max-height:88vh; overflow-y:auto;
+    box-shadow:0 24px 60px rgba(0,0,0,.6); text-align:center;}
+  .card h1{font-size:40px; letter-spacing:4px; color:var(--gold);
+    text-shadow:0 0 24px rgba(255,195,18,.5);}
+  .card h2{font-size:26px; letter-spacing:2px; margin-bottom:6px;}
+  .card .sub{color:var(--muted); font-size:14px; line-height:1.9; margin:10px 0 18px;}
+  .card .sub b{color:var(--text);}
+  .lanterns{font-size:30px; letter-spacing:8px; margin-bottom:6px;}
+  .sumrow{display:flex; justify-content:space-between; font-size:15px; padding:9px 4px;
+    border-bottom:1px dashed #3a2f5c;}
+  .sumrow.total{font-size:19px; font-weight:900; border-bottom:none; padding-top:12px;}
+  .sumrow .pos{color:var(--green); font-weight:800;}
+  .sumrow .neg{color:var(--red); font-weight:800;}
+  .sumrow .gold{color:var(--gold); font-weight:800;}
+  .howto{text-align:left; font-size:13px; line-height:2; color:var(--muted);
+    background:rgba(0,0,0,.25); border-radius:12px; padding:12px 16px; margin:0 0 18px;}
+  .howto b{color:var(--text);}
+  #err{position:fixed; left:8px; bottom:8px; z-index:99; color:#ff6b81; font-size:11px; display:none;}
+  @media (max-width:900px){
+    #side{width:270px;} #logo{font-size:20px;} .stat{min-width:96px; padding:4px 10px;} .stat .v{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="logo">🌃 夜市大亨<small>NIGHT MARKET TYCOON</small></div>
+    <div class="stat" id="stat-money"><div class="k">💰 资金</div><div class="v" id="money">$600</div></div>
+    <div class="stat"><div class="k">📅 天数</div><div class="v" id="day">第 1 天 <small>/ 30 天</small></div></div>
+    <div class="stat" id="stat-rep"><div class="k">⭐ 口碑</div><div class="v" id="rep">50</div></div>
+    <div class="stat"><div class="k">👥 今日顾客</div><div class="v" id="served">0 <small>人</small></div></div>
+    <div id="goal"><b>目标：30 天内净资产达到 $5,000</b><br>成为夜市大王 👑<div id="goalbar"><div id="goalfill"></div></div></div>
+    <button class="iconbtn" id="btnSound" title="音效开/关">🔊</button>
+    <button class="iconbtn" id="btnHelp" title="玩法说明">❓</button>
+    <button class="iconbtn" id="btnRestart" title="重新开始">↺</button>
+  </header>
+
+  <div id="main">
+    <div id="market">
+      <div id="skyline"><span>🏮</span><span>🌆</span><span>🎡</span><span>🏮</span><span>🌃</span><span>🏮</span></div>
+      <div id="marketTitle">📍 城隍庙夜市 · 8 个摊位</div>
+      <div id="dayPhase">🌙 尚未开市</div>
+      <div id="plots"></div>
+      <div id="walkway"></div>
+    </div>
+
+    <aside id="side">
+      <div id="tabs">
+        <button data-tab="build" class="on">🏗️ 建造</button>
+        <button data-tab="staff">🧑‍🍳 员工</button>
+        <button data-tab="cust">🚶 顾客</button>
+      </div>
+      <div id="panel"></div>
+      <div id="log"></div>
+    </aside>
+  </div>
+
+  <div id="bottombar">
+    <button class="btn gold big" id="btnDay" style="flex:0 0 170px;">🌙 开市营业</button>
+    <button class="btn ghost" id="btnSpeed" style="flex:0 0 74px;">⏩ 1x</button>
+    <div id="dayProgress"><div id="dayFill"></div></div>
+    <div id="clock">⏳ 今天还未开始</div>
+  </div>
+</div>
+
+<!-- title screen -->
+<div class="overlay" id="titleScreen">
+  <div class="card">
+    <div class="lanterns">🏮 🌃 🏮</div>
+    <h1>夜市大亨</h1>
+    <p class="sub">白手起家，从一个小摊做起，<b>30 天内</b>把城隍庙夜市做成全城最火的夜市！<br>
+    盖摊位、请员工、招待顾客，口碑越好来的客人越多。<br>目标：<b>30 天内净资产达到 $5,000</b>，加冕夜市大王 👑</p>
+    <div class="howto">
+      🏗️ <b>点空地块</b>，选一种摊位建造（小吃摊 / 奶茶铺 / 套圈摊 / 面馆）<br>
+      💰 顾客进店消费就赚钱，摊位可以<b>升级</b>，还能<b>雇帮手</b>加快上菜<br>
+      🌙 点<b>「开市营业」</b>开始一天，点<b>「打烊结算」</b>看今天赚了多少<br>
+      ⭐ 顾客等太久会生气走人，口碑掉了客人就少了<br>
+      ⌨️ 快捷键：<b>空格</b> 开市/打烊，<b>1–4</b> 快速建造，<b>Esc</b> 取消选择
+    </div>
+    <button class="btn gold big" id="btnStart" style="width:100%;">🎉 开始摆摊</button>
+    <p class="sub" id="bestLine" style="margin:12px 0 0; font-size:12px;"></p>
+  </div>
+</div>
+
+<!-- day summary -->
+<div class="overlay hidden" id="summaryScreen">
+  <div class="card">
+    <h2 id="sumTitle">📊 第 1 天结算</h2>
+    <p class="sub" id="sumSub"></p>
+    <div id="sumBody"></div>
+    <button class="btn gold big" id="btnNextDay" style="width:100%; margin-top:16px;">🌅 开始下一天</button>
+  </div>
+</div>
+
+<!-- game over / victory -->
+<div class="overlay hidden" id="endScreen">
+  <div class="card">
+    <h2 id="endTitle">🎉 恭喜！</h2>
+    <p class="sub" id="endText"></p>
+    <button class="btn gold big" id="btnAgain" style="width:100%;">🔄 再来一次</button>
+  </div>
+</div>
+
+<!-- help -->
+<div class="overlay hidden" id="helpScreen">
+  <div class="card">
+    <h2>📖 玩法说明</h2>
+    <div class="howto">
+      🏗️ <b>建造：</b>点空地块，选摊位建造。4 种摊位造价、收入、容量各不相同，越贵的赚得越多。<br>
+      ⬆️ <b>升级：</b>点已有摊位可升级（最高 3 级），收入和容量都会提升。<br>
+      🧑‍🍳 <b>员工：</b>每个摊位自带员工；花 $40/天雇个帮手，上菜速度 +50%。<br>
+      🚶 <b>顾客：</b>口碑越高来的人越多。顾客排队等太久会生气走人，口碑会掉。<br>
+      🌙 <b>一天：</b>开市后顾客陆续进场，75 秒后自动打烊，也可以随时手动打烊结算。<br>
+      💸 <b>结算：</b>每天扣摊位维护费和员工工资，净赚多少一目了然。<br>
+      👑 <b>胜利：</b>30 天内净资产 ≥ $5,000 即加冕夜市大王；钱不够还不上、倒欠超过 $200 就破产了。<br>
+      ⌨️ <b>快捷键：</b>空格 开市/打烊，1–4 快速建造，Esc 取消选择，M 静音。
+    </div>
+    <button class="btn gold big" id="btnCloseHelp" style="width:100%;">知道了</button>
+  </div>
+</div>
+
+<p id="err"></p>
+<script>
+"use strict";
+/* ============================================================
+   夜市大亨 Night Market Tycoon — original tycoon game.
+   Single file, no network requests, no external libraries.
+   Open game/index.html in a desktop browser and play.
+   ?shot=start|build|play|summary&seed=N renders a fixed scene
+   for screenshots (deterministic, simulation frozen).
+   ============================================================ */
+window.addEventListener('error', function (e) {
+  var el = document.getElementById('err');
+  if (el) { el.style.display = 'block'; el.textContent = 'ERR: ' + e.message; }
+});
+
+/* ---------- utils ---------- */
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var seed = 7;
+try {
+  var q = new URLSearchParams(location.search);
+  if (q.get('seed')) seed = parseInt(q.get('seed'), 10) || 7;
+} catch (e) { /* file:// without URLSearchParams support: ignore */ }
+var rng = mulberry32(seed);
+function pick(arr) { return arr[Math.floor(rng() * arr.length)]; }
+function rand(a, b) { return a + rng() * (b - a); }
+
+/* ---------- data ---------- */
+var BUILDINGS = {
+  snack:  { key: 'snack',  name: '小吃摊', icon: '🍢', cost: 150,  income: 8,  cap: 2, staff: 1, upkeep: 5,  appeal: 1.0, color: '#ff9f43', desc: '便宜好上手，客流稳定，是起家的第一选择。' },
+  tea:    { key: 'tea',    name: '奶茶铺', icon: '🧋', cost: 400,  income: 15, cap: 3, staff: 1, upkeep: 12, appeal: 1.3, color: '#f368e0', desc: '年轻人最爱，翻台快，单价也不低。' },
+  ring:   { key: 'ring',   name: '套圈摊', icon: '🎯', cost: 700,  income: 22, cap: 3, staff: 1, upkeep: 18, appeal: 1.5, color: '#48dbfb', desc: '以小博大，人气爆棚，排队的人最多。' },
+  noodle: { key: 'noodle', name: '面馆',   icon: '🍜', cost: 1200, income: 38, cap: 4, staff: 2, upkeep: 30, appeal: 1.8, color: '#1dd1a1', desc: '夜市顶流，客单价最高，就是前期贵了点。' },
+};
+var BUILD_ORDER = ['snack', 'tea', 'ring', 'noodle'];
+var CUST_EMOJI = ['🧑', '👩', '👨', '👵', '👴', '👧', '🧒', '👱‍♀️', '🧔', '👩‍🦰'];
+var STAFF_NAMES = ['阿强', '小美', '大伟', '阿珍', '小虎', '阿花', '老陈', '小丽', '阿杰', '春花', '阿明', '小玉'];
+var DAY_LEN = 75;            // seconds of open time per day (at 1x)
+var GOAL_DAYS = 30, GOAL_MONEY = 5000, BANKRUPT_AT = -200;
+var HELPER_WAGE = 40;        // per day
+
+/* ---------- state ---------- */
+var S = null;
+function newState() {
+  return {
+    money: 600, day: 1, rep: 50, phase: 'title', // title | idle | open | summary | over
+    speed: 1, muted: false, selected: -1, tab: 'build',
+    dayTime: 0, spawnT: 0, servedToday: 0, lostToday: 0,
+    incomeToday: 0, tipsToday: 0, servedTotal: 0,
+    plots: [], customers: [], log: [], cid: 0,
+    perBuilding: {}, // key -> {income, served}
+    best: 0,
+  };
+}
+function newPlot() { return { building: null }; }
+function makeBuilding(key) {
+  var b = BUILDINGS[key];
+  var staff = [];
+  for (var i = 0; i < b.staff; i++) {
+    staff.push({ name: pick(STAFF_NAMES), role: b.name + '师傅', busy: false });
+  }
+  return { key: key, level: 1, helper: false, staff: staff, queue: [], serving: [], serveT: 0, earned: 0, served: 0 };
+}
+function bIncome(bd) { return Math.round(BUILDINGS[bd.key].income * (bd.level === 1 ? 1 : bd.level === 2 ? 1.6 : 2.4)); }
+function bCap(bd) { return BUILDINGS[bd.key].cap + (bd.level - 1); }
+function bUpkeep(bd) { return BUILDINGS[bd.key].upkeep; }
+function bAppeal(bd) { return BUILDINGS[bd.key].appeal * (1 + 0.25 * (bd.level - 1)); }
+function upgradeCost(bd) { return Math.round(BUILDINGS[bd.key].cost * (bd.level === 1 ? 0.6 : 1.2)); }
+function sellValue(plot) {
+  if (!plot.building) return 0;
+  var bd = plot.building, base = BUILDINGS[bd.key].cost;
+  var invested = base + (bd.level >= 2 ? Math.round(base * 0.6) : 0) + (bd.level >= 3 ? Math.round(base * 1.2) : 0);
+  return Math.round(invested * 0.5);
+}
+function netWorth() {
+  var v = S.money;
+  S.plots.forEach(function (p) { if (p.building) v += sellValue(p); });
+  return v;
+}
+function totalUpkeep() {
+  var t = 0;
+  S.plots.forEach(function (p) { if (p.building) t += bUpkeep(p.building) + (p.building.helper ? HELPER_WAGE : 0); });
+  return t;
+}
+
+/* ---------- audio (tiny WebAudio blips, no files) ---------- */
+var AC = null;
+function beep(freq, dur, type, vol) {
+  if (S.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.06, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur);
+  } catch (e) { /* audio unavailable: ignore */ }
+}
+var sfx = {
+  coin: function () { beep(880, 0.12, 'sine', 0.07); setTimeout(function () { beep(1318, 0.15, 'sine', 0.05); }, 70); },
+  build: function () { beep(220, 0.1, 'square', 0.05); setTimeout(function () { beep(330, 0.12, 'square', 0.05); }, 90); },
+  bad: function () { beep(160, 0.2, 'sawtooth', 0.05); },
+  pop: function () { beep(520, 0.07, 'sine', 0.05); },
+};
+
+/* ---------- log ---------- */
+function log(msg) {
+  S.log.unshift(msg);
+  if (S.log.length > 30) S.log.pop();
+  var el = $('log');
+  el.innerHTML = S.log.map(function (m) { return '<div>' + m + '</div>'; }).join('');
+}
+
+/* ---------- rendering ---------- */
+function renderTop() {
+  $('money').textContent = fmt(S.money);
+  $('day').innerHTML = '第 ' + S.day + ' 天 <small>/ ' + GOAL_DAYS + ' 天</small>';
+  $('rep').textContent = Math.round(S.rep);
+  $('served').innerHTML = S.servedToday + ' <small>人</small>';
+  $('goalfill').style.width = Math.min(100, (netWorth() / GOAL_MONEY) * 100) + '%';
+  $('dayPhase').textContent =
+    S.phase === 'open' ? '🌙 营业中 · 第 ' + S.day + ' 天' :
+    S.phase === 'idle' ? '🌇 准备开市 · 第 ' + S.day + ' 天' : '🌙 尚未开市';
+  var btn = $('btnDay');
+  if (S.phase === 'open') { btn.textContent = '🌆 打烊结算'; btn.className = 'btn red big'; btn.style.flex = '0 0 170px'; }
+  else if (S.phase === 'idle') { btn.textContent = '🌙 开市营业'; btn.className = 'btn gold big'; btn.style.flex = '0 0 170px'; }
+  else { btn.textContent = '🌙 开市营业'; btn.className = 'btn gold big'; btn.style.flex = '0 0 170px'; }
+  $('btnSpeed').textContent = '⏩ ' + S.speed + 'x';
+  $('dayFill').style.width = S.phase === 'open' ? Math.min(100, (S.dayTime / DAY_LEN) * 100) + '%' : '0%';
+  $('clock').textContent = S.phase === 'open'
+    ? '⏳ 距打烊 ' + Math.max(0, Math.ceil(DAY_LEN - S.dayTime)) + ' 秒'
+    : S.phase === 'idle' ? '⏳ 点「开市营业」开始今天' : '⏳ 今天还未开始';
+}
+
+function renderPlots() {
+  var wrap = $('plots');
+  wrap.innerHTML = '';
+  S.plots.forEach(function (plot, i) {
+    var d = document.createElement('div');
+    d.className = 'plot' + (plot.building ? ' built' : '') + (S.selected === i ? ' selected' : '');
+    d.dataset.i = i;
+    if (!plot.building) {
+      d.innerHTML = '<div class="plus">＋</div><div class="hint">空地块 · 点击建造</div>';
+    } else {
+      var bd = plot.building, b = BUILDINGS[bd.key];
+      var q = bd.queue.length + bd.serving.length;
+      var staffIc = bd.staff.map(function (s) { return s.busy ? '🧑‍🍳' : '🧑‍🍳'; }).join('');
+      var prog = bd.serving.length ? Math.round((1 - bd.serveT / serveTime(bd)) * 100) : 0;
+      d.innerHTML =
+        '<div class="staffdot" title="员工">' + staffIc + (bd.helper ? '＋🧑‍🍳' : '') + '</div>' +
+        '<div class="queue">👥 ' + q + '/' + bCap(bd) + '</div>' +
+        '<div class="bicon">' + b.icon + '</div>' +
+        '<div class="bname">' + b.name + '</div>' +
+        '<div class="blvl">' + '★'.repeat(bd.level) + '☆'.repeat(3 - bd.level) + ' Lv.' + bd.level + '</div>' +
+        '<div class="bmeta">' + fmt(bIncome(bd)) + '/客 · 今日赚 ' + fmt(bd.earned) + '</div>' +
+        (bd.serving.length ? '<div class="qbar"><i style="width:' + prog + '%"></i></div>' : '');
+    }
+    d.addEventListener('click', function () { selectPlot(i); });
+    wrap.appendChild(d);
+  });
+}
+
+function serveTime(bd) {
+  var t = 4;
+  if (bd.helper) t /= 1.5;
+  return t;
+}
+
+function renderPanel() {
+  var p = $('panel');
+  var tabs = document.querySelectorAll('#tabs button');
+  tabs.forEach(function (t) { t.classList.toggle('on', t.dataset.tab === S.tab); });
+  if (S.tab === 'build') return renderBuildPanel(p);
+  if (S.tab === 'staff') return renderStaffPanel(p);
+  return renderCustPanel(p);
+}
+
+function renderBuildPanel(p) {
+  var html = '';
+  var sel = S.selected >= 0 ? S.plots[S.selected] : null;
+  if (!sel) {
+    html += '<p class="panelTitle">👆 点击夜市里的一个<b>空地块</b>，再选一种摊位建造。<br>已有摊位点一下可以升级、雇人或出售。</p>';
+  } else if (!sel.building) {
+    html += '<p class="panelTitle">📍 已选中 <b>' + (S.selected + 1) + ' 号空地块</b>，选一种摊位开张：</p>';
+    BUILD_ORDER.forEach(function (k) {
+      var b = BUILDINGS[k];
+      var afford = S.money >= b.cost;
+      html += '<div class="bcard' + (afford ? '' : ' disabled') + '" data-build="' + k + '">' +
+        '<div class="row1"><span class="ic">' + b.icon + '</span><span class="nm">' + b.name + '</span>' +
+        '<span class="cost">' + fmt(b.cost) + '</span></div>' +
+        '<div class="desc">' + b.desc + '</div>' +
+        '<div class="nums"><span>收入 <b>' + fmt(b.income) + '/客</b></span><span>容量 ' + b.cap + ' 人</span>' +
+        '<span>维护 ' + fmt(b.upkeep) + '/天</span><span>员工 ' + b.staff + ' 人</span></div></div>';
+    });
+    html += '<button class="btn ghost" id="btnCancelSel" style="width:100%;">取消选择</button>';
+  } else {
+    var bd = sel.building, b = BUILDINGS[bd.key];
+    html += '<p class="panelTitle">📍 <b>' + b.icon + ' ' + b.name + '</b>（' + (S.selected + 1) + ' 号地块）</p>';
+    html += '<div class="bcard"><div class="row1"><span class="ic">' + b.icon + '</span><span class="nm">' + b.name +
+      ' Lv.' + bd.level + '</span><span class="cost">' + fmt(bIncome(bd)) + '/客</span></div>' +
+      '<div class="nums"><span>容量 ' + bCap(bd) + ' 人</span><span>维护 ' + fmt(bUpkeep(bd)) + '/天</span>' +
+      '<span>今日赚 ' + fmt(bd.earned) + '</span><span>接待 ' + bd.served + ' 人</span></div></div>';
+    if (bd.level < 3) {
+      html += '<div class="actionRow"><button class="btn gold" id="btnUpgrade">⬆️ 升级到 Lv.' + (bd.level + 1) +
+        '（' + fmt(upgradeCost(bd)) + '）</button></div>';
+    } else {
+      html += '<p class="panelTitle">已满级 ★★★，收入和容量都拉满了。</p>';
+    }
+    if (!bd.helper) {
+      html += '<div class="actionRow"><button class="btn green" id="btnHelper">🧑‍🍳 雇个帮手（$40/天，上菜 +50%）</button></div>';
+    } else {
+      html += '<div class="actionRow"><button class="btn ghost" id="btnFire">解雇帮手（省 $40/天）</button></div>';
+    }
+    html += '<div class="actionRow"><button class="btn red" id="btnSell">💸 出售摊位（收回 ' + fmt(sellValue(sel)) + '）</button>' +
+      '<button class="btn ghost" id="btnCancelSel">取消选择</button></div>';
+  }
+  p.innerHTML = html;
+  p.querySelectorAll('[data-build]').forEach(function (el) {
+    el.addEventListener('click', function () { buildOnSelected(el.dataset.build); });
+  });
+  var c = $('btnCancelSel'); if (c) c.addEventListener('click', function () { S.selected = -1; renderAll(); });
+  var u = $('btnUpgrade'); if (u) u.addEventListener('click', upgradeSelected);
+  var h = $('btnHelper'); if (h) h.addEventListener('click', hireHelper);
+  var f = $('btnFire'); if (f) f.addEventListener('click', fireHelper);
+  var s = $('btnSell'); if (s) s.addEventListener('click', sellSelected);
+}
+
+function renderStaffPanel(p) {
+  var rows = [];
+  S.plots.forEach(function (plot, i) {
+    if (!plot.building) return;
+    var bd = plot.building, b = BUILDINGS[bd.key];
+    bd.staff.forEach(function (s) {
+      rows.push({ icon: '🧑‍🍳', name: s.name, sub: b.name + ' · ' + (i + 1) + ' 号地块 · ' + s.role,
+        status: s.busy ? '工作中' : '待命', cls: s.busy ? 'work' : 'idle' });
+    });
+    if (bd.helper) {
+      rows.push({ icon: '🧑‍🍳', name: pickHelperName(i), sub: b.name + ' · ' + (i + 1) + ' 号地块 · 帮手（$40/天）',
+        status: bd.serving.length ? '工作中' : '待命', cls: bd.serving.length ? 'work' : 'idle' });
+    }
+  });
+  var wages = 0;
+  S.plots.forEach(function (pl) { if (pl.building && pl.building.helper) wages += HELPER_WAGE; });
+  var html = '<p class="panelTitle">👥 全夜市共 <b>' + rows.length + ' 名员工</b>，帮手工资合计 <b>' + fmt(wages) + '/天</b>。<br>员工状态实时可见：上菜时显示「工作中」，空闲时「待命」。</p>';
+  if (!rows.length) html += '<p class="panelTitle">还没有员工——先盖个摊位，摊位自带师傅。</p>';
+  rows.forEach(function (r) {
+    html += '<div class="staffrow"><span class="av">' + r.icon + '</span><span class="who">' + r.name +
+      '<small>' + r.sub + '</small></span><span class="tag ' + r.cls + '">' + r.status + '</span></div>';
+  });
+  p.innerHTML = html;
+}
+function pickHelperName(i) { return ['小帮手', '阿力', '小春', '大牛'][i % 4]; }
+
+function renderCustPanel(p) {
+  var html = '<p class="panelTitle">🚶 现在场内 <b>' + S.customers.length + ' 位顾客</b>，今天已接待 <b>' +
+    S.servedToday + ' 人</b>、流失 <b>' + S.lostToday + ' 人</b>。<br>顾客心情越好，口碑涨得越快。</p>';
+  if (!S.customers.length) html += '<p class="panelTitle">场内暂时没人——开市后顾客就会陆续进场。</p>';
+  S.customers.slice(0, 12).forEach(function (c) {
+    var mood = c.state === 'angry' ? '😠 要走了' : c.state === 'paying' ? '😊 刚付完钱' :
+      c.state === 'eating' ? '😋 正在消费' : c.state === 'queue' ? '😐 排队中' : '🚶 逛街中';
+    var cls = c.state === 'angry' ? 'angry' : (c.state === 'paying' || c.state === 'eating') ? 'happy' : 'idle';
+    var target = c.target >= 0 && S.plots[c.target] && S.plots[c.target].building
+      ? BUILDINGS[S.plots[c.target].building.key].name : '随便逛逛';
+    html += '<div class="custrow"><span class="av">' + c.emoji + '</span><span class="who">' + c.name +
+      '<small>想去：' + target + ' · 耐心 ' + Math.max(0, Math.ceil(c.patience)) + 's</small></span>' +
+      '<span class="tag ' + cls + '">' + mood + '</span></div>';
+  });
+  p.innerHTML = html;
+}
+
+function renderCustomers() {
+  var w = $('walkway');
+  w.querySelectorAll('.cust').forEach(function (n) { n.remove(); });
+  var walkW = w.clientWidth || 800;
+  S.customers.forEach(function (c) {
+    var d = document.createElement('div');
+    d.className = 'cust';
+    d.style.left = (c.x / 100 * walkW) + 'px';
+    d.style.top = (c.y || 52) + 'px';
+    var moodIc = c.state === 'angry' ? '💢' : c.state === 'paying' ? '💰' : c.state === 'eating' ? '😋' : '';
+    d.innerHTML = '<span class="mood">' + moodIc + '</span>' +
+      '<span class="pat"><i style="width:' + Math.max(0, (c.patience / c.maxPatience) * 100) + '%; background:' +
+      (c.patience < 8 ? 'var(--red)' : 'var(--green)') + '"></i></span>' + c.emoji +
+      (c.paidPop ? '<span class="pay">+' + fmt(c.paidPop) + '</span>' : '');
+    w.appendChild(d);
+  });
+}
+
+function renderAll() {
+  renderTop(); renderPlots(); renderPanel(); renderCustomers();
+}
+
+/* ---------- actions ---------- */
+function selectPlot(i) {
+  S.selected = i;
+  S.tab = 'build';
+  sfx.pop();
+  renderAll();
+}
+function buildOnSelected(key) {
+  if (S.selected < 0 || S.plots[S.selected].building) return;
+  var b = BUILDINGS[key];
+  if (S.money < b.cost) { sfx.bad(); log('💸 钱不够，' + b.name + '要 ' + fmt(b.cost) + '，你只有 ' + fmt(S.money) + '。'); return; }
+  S.money -= b.cost;
+  S.plots[S.selected].building = makeBuilding(key);
+  log('🏗️ <b>' + b.name + '</b>开张了！花了 ' + fmt(b.cost) + '，在 ' + (S.selected + 1) + ' 号地块。');
+  sfx.build();
+  renderAll();
+}
+function upgradeSelected() {
+  var plot = S.plots[S.selected];
+  if (!plot || !plot.building) return;
+  var bd = plot.building;
+  if (bd.level >= 3) return;
+  var cost = upgradeCost(bd);
+  if (S.money < cost) { sfx.bad(); log('💸 升级要 ' + fmt(cost) + '，钱不够。'); return; }
+  S.money -= cost; bd.level++;
+  log('⬆️ ' + BUILDINGS[bd.key].name + ' 升到 Lv.' + bd.level + '，收入 ' + fmt(bIncome(bd)) + '/客！');
+  sfx.build();
+  renderAll();
+}
+function hireHelper() {
+  var plot = S.plots[S.selected];
+  if (!plot || !plot.building || plot.building.helper) return;
+  plot.building.helper = true;
+  log('🧑‍🍳 给 ' + BUILDINGS[plot.building.key].name + ' 雇了个帮手，上菜快 50%，工资 $40/天。');
+  sfx.pop();
+  renderAll();
+}
+function fireHelper() {
+  var plot = S.plots[S.selected];
+  if (!plot || !plot.building) return;
+  plot.building.helper = false;
+  log('👋 解雇了帮手，每天省 $40。');
+  renderAll();
+}
+function sellSelected() {
+  var plot = S.plots[S.selected];
+  if (!plot || !plot.building) return;
+  var v = sellValue(plot), name = BUILDINGS[plot.building.key].name;
+  S.money += v;
+  plot.building = null;
+  log('💸 卖掉了 ' + name + '，收回 ' + fmt(v) + '。');
+  sfx.coin();
+  renderAll();
+}
+
+/* ---------- customers ---------- */
+function spawnInterval() {
+  // higher reputation -> customers come faster
+  return Math.max(0.9, 3.4 - (S.rep / 100) * 2.2);
+}
+function builtPlots() {
+  var out = [];
+  S.plots.forEach(function (p, i) { if (p.building) out.push(i); });
+  return out;
+}
+function spawnCustomer() {
+  var open = builtPlots();
+  var c = {
+    id: ++S.cid, emoji: pick(CUST_EMOJI), name: pick(STAFF_NAMES),
+    x: -3, y: 52, speed: rand(9, 14), state: 'walk', target: -1,
+    patience: rand(20, 30), maxPatience: 30, paidPop: 0, popT: 0,
+  };
+  c.maxPatience = c.patience;
+  if (open.length) {
+    // pick a building weighted by appeal, preferring one with free capacity
+    var cands = open.filter(function (i) {
+      var bd = S.plots[i].building;
+      return bd.queue.length + bd.serving.length < bCap(bd);
+    });
+    var pool = cands.length ? cands : open;
+    var total = 0;
+    pool.forEach(function (i) { total += bAppeal(S.plots[i].building); });
+    var r = rng() * total, acc = 0, chosen = pool[0];
+    for (var k = 0; k < pool.length; k++) {
+      acc += bAppeal(S.plots[pool[k]].building);
+      if (r <= acc) { chosen = pool[k]; break; }
+    }
+    c.target = chosen;
+    c.destX = 12 + (chosen % 4) * 25 + 12; // above the plot column
+  }
+  S.customers.push(c);
+}
+function removeCustomer(c) {
+  var i = S.customers.indexOf(c);
+  if (i >= 0) S.customers.splice(i, 1);
+  // free them from any queue
+  S.plots.forEach(function (p) {
+    if (!p.building) return;
+    var qi = p.building.queue.indexOf(c);
+    if (qi >= 0) p.building.queue.splice(qi, 1);
+    var si = p.building.serving.indexOf(c);
+    if (si >= 0) { p.building.serving.splice(si, 1); p.building.staff.forEach(function (s) { s.busy = false; }); }
+  });
+}
+
+/* ---------- simulation tick ---------- */
+var lastT = 0;
+function tick(ts) {
+  if (S.phase !== 'open') { lastT = ts; return; }
+  var dt = Math.min(0.1, (ts - lastT) / 1000 || 0.016) * S.speed;
+  lastT = ts;
+  S.dayTime += dt;
+
+  // spawn
+  S.spawnT -= dt;
+  if (S.spawnT <= 0) {
+    S.spawnT = spawnInterval() * rand(0.7, 1.3);
+    if (S.customers.length < 14) spawnCustomer();
+  }
+
+  // customers
+  var i, c;
+  for (i = S.customers.length - 1; i >= 0; i--) {
+    c = S.customers[i];
+    c.patience -= dt;
+    if (c.popT > 0) { c.popT -= dt; if (c.popT <= 0) c.paidPop = 0; }
+    if (c.state === 'walk') {
+      if (c.target >= 0) {
+        c.x += c.speed * dt;
+        if (c.x >= c.destX) {
+          var bd = S.plots[c.target].building;
+          if (bd && bd.queue.length + bd.serving.length < bCap(bd)) {
+            c.state = 'queue'; bd.queue.push(c);
+            c.x = c.destX; c.y = 30;
+          } else { c.state = 'leave'; }
+        }
+      } else {
+        c.x += c.speed * dt * 0.7;
+        if (c.x > 30 && rng() < 0.01) { c.state = 'leave'; }
+        if (c.x > 103) removeCustomer(c);
+      }
+    } else if (c.state === 'queue') {
+      if (c.patience <= 0) {
+        c.state = 'angry'; S.lostToday++;
+        S.rep = Math.max(0, S.rep - 1);
+        log('😠 一位顾客等太久，生气走了，口碑 -1。');
+        removeCustomer(c); continue;
+      }
+    } else if (c.state === 'leave' || c.state === 'angry') {
+      c.x += c.speed * dt * 1.4;
+      if (c.x > 103) removeCustomer(c);
+    } else if (c.state === 'eating') {
+      // stays put while being served; service handled per building
+    }
+  }
+
+  // buildings serve
+  S.plots.forEach(function (plot) {
+    if (!plot.building) return;
+    var bd = plot.building;
+    // move from queue to serving while staff capacity allows
+    var staffSlots = bd.staff.length + (bd.helper ? 1 : 0);
+    while (bd.serving.length < staffSlots && bd.queue.length) {
+      var nc = bd.queue.shift();
+      nc.state = 'eating';
+      bd.serving.push(nc);
+    }
+    bd.staff.forEach(function (s, idx) { s.busy = idx < bd.serving.length; });
+    if (bd.serving.length) {
+      bd.serveT += dt;
+      if (bd.serveT >= serveTime(bd)) {
+        bd.serveT = 0;
+        var done = bd.serving.shift();
+        var pay = bIncome(bd), tip = 0;
+        if (rng() < 0.12 + S.rep / 500) tip = Math.round(rand(2, 6));
+        S.money += pay + tip;
+        S.incomeToday += pay; S.tipsToday += tip;
+        S.servedToday++; S.servedTotal++;
+        bd.earned += pay + tip; bd.served++;
+        S.rep = Math.min(100, S.rep + 0.4);
+        done.state = 'paying'; done.paidPop = pay + tip; done.popT = 1.1;
+        done.x = Math.min(98, done.x + 4);
+        setTimeout(function () { if (done.state === 'paying') done.state = 'leave'; }, 900);
+        sfx.coin();
+        var pb = S.perBuilding[bd.key] || (S.perBuilding[bd.key] = { income: 0, served: 0 });
+        pb.income += pay + tip; pb.served++;
+      }
+    } else {
+      bd.serveT = 0;
+    }
+  });
+
+  renderTop(); renderPlots(); renderCustomers();
+  if (S.phase === 'open') {
+    if (S.dayTime >= DAY_LEN) endDay(true);
+    else requestAnimationFrame(tick);
+  }
+}
+
+/* ---------- day cycle ---------- */
+function startDay() {
+  if (S.phase === 'title' || S.phase === 'summary' || S.phase === 'over') return;
+  if (!builtPlots().length) {
+    sfx.bad();
+    log('🏗️ 先盖至少一个摊位再开市，不然没有客人会来。');
+    alert('先盖至少一个摊位再开市！点一个空地块开始建造。');
+    return;
+  }
+  S.phase = 'open'; S.dayTime = 0; S.spawnT = 0.5;
+  S.incomeToday = 0; S.tipsToday = 0; S.servedToday = 0; S.lostToday = 0;
+  S.perBuilding = {};
+  S.plots.forEach(function (p) { if (p.building) { p.building.earned = 0; p.building.served = 0; } });
+  log('🌙 第 ' + S.day + ' 天开市了！顾客开始进场……');
+  sfx.pop();
+  renderAll();
+  lastT = performance.now();
+  requestAnimationFrame(tick);
+}
+function endDay(auto) {
+  if (S.phase !== 'open') return;
+  S.phase = 'summary';
+  // clear customers
+  S.customers.slice().forEach(removeCustomer);
+  S.plots.forEach(function (p) {
+    if (p.building) { p.building.queue = []; p.building.serving = []; p.building.serveT = 0; p.building.staff.forEach(function (s) { s.busy = false; }); }
+  });
+  var upkeep = totalUpkeep();
+  var net = S.incomeToday + S.tipsToday - upkeep;
+  S.money += -upkeep; // income already added during the day
+  S.lastSummary = {
+    day: S.day, income: S.incomeToday, tips: S.tipsToday, upkeep: upkeep,
+    net: net, served: S.servedToday, lost: S.lostToday, rep: Math.round(S.rep),
+    per: JSON.parse(JSON.stringify(S.perBuilding)),
+  };
+  log((auto ? '🌆 时间到，' : '🌆 ') + '第 ' + S.day + ' 天打烊：收入 ' + fmt(S.incomeToday + S.tipsToday) +
+    '，支出 ' + fmt(upkeep) + '，净' + (net >= 0 ? '赚 ' : '亏 ') + fmt(Math.abs(net)) + '。');
+  sfx.coin();
+  renderAll();
+  showSummary();
+}
+function showSummary() {
+  var s = S.lastSummary;
+  $('sumTitle').textContent = '📊 第 ' + s.day + ' 天结算';
+  $('sumSub').textContent = '接待 ' + s.served + ' 位顾客 · 流失 ' + s.lost + ' 位 · 口碑 ' + s.rep;
+  var rows = '';
+  Object.keys(s.per).forEach(function (k) {
+    var b = BUILDINGS[k], v = s.per[k];
+    rows += '<div class="sumrow"><span>' + b.icon + ' ' + b.name + ' × ' + v.served + ' 人</span><span class="pos">+' + fmt(v.income) + '</span></div>';
+  });
+  if (!rows) rows = '<div class="sumrow"><span>今天没有摊位开张</span><span>—</span></div>';
+  rows += '<div class="sumrow"><span>💰 顾客消费（含小费 ' + fmt(s.tips) + '）</span><span class="pos">+' + fmt(s.income + s.tips) + '</span></div>';
+  rows += '<div class="sumrow"><span>🔧 摊位维护 + 员工工资</span><span class="neg">−' + fmt(s.upkeep) + '</span></div>';
+  rows += '<div class="sumrow total"><span>今日净' + (s.net >= 0 ? '利润' : '亏损') + '</span><span class="' +
+    (s.net >= 0 ? 'pos' : 'neg') + '">' + (s.net >= 0 ? '+' : '−') + fmt(Math.abs(s.net)) + '</span></div>';
+  rows += '<div class="sumrow"><span>💰 当前资金</span><span class="gold">' + fmt(S.money) + '</span></div>';
+  rows += '<div class="sumrow"><span>🏪 净资产（含摊位价值）</span><span class="gold">' + fmt(netWorth()) + ' / ' + fmt(GOAL_MONEY) + '</span></div>';
+  $('sumBody').innerHTML = rows;
+  $('summaryScreen').classList.remove('hidden');
+}
+function nextDay() {
+  $('summaryScreen').classList.add('hidden');
+  S.day++;
+  if (netWorth() >= GOAL_MONEY) return endGame(true);
+  if (S.money < BANKRUPT_AT) return endGame(false);
+  if (S.day > GOAL_DAYS) return endGame(netWorth() >= GOAL_MONEY);
+  S.phase = 'idle'; S.dayTime = 0; S.selected = -1;
+  log('🌅 第 ' + S.day + ' 天，准备开市。');
+  renderAll();
+}
+function endGame(won) {
+  S.phase = 'over';
+  var best = Math.max(S.best, netWorth());
+  try { localStorage.setItem('night-market-tycoon-best', String(best)); } catch (e) {}
+  if (won) {
+    $('endTitle').textContent = '👑 夜市大王！';
+    $('endText').innerHTML = '用了 <b>' + (S.day - 1) + ' 天</b>，净资产达到 <b>' + fmt(netWorth()) +
+      '</b>，全城的夜市都归你了！<br>一共接待了 <b>' + S.servedTotal + ' 位顾客</b>。可以继续经营，冲击 $10,000！';
+    $('btnAgain').textContent = '🔄 再来一次';
+  } else if (S.money < BANKRUPT_AT) {
+    $('endTitle').textContent = '💸 破产了……';
+    $('endText').innerHTML = '资金倒欠超过 $200，夜市开不下去了。<br>别灰心，换个开局思路再来一次！';
+  } else {
+    $('endTitle').textContent = '⏰ 30 天到了';
+    $('endText').innerHTML = '净资产 <b>' + fmt(netWorth()) + '</b>，离 $5,000 还差一点。<br>再来一次，这次早点把面馆开起来！';
+  }
+  $('endScreen').classList.remove('hidden');
+  renderAll();
+}
+
+/* ---------- shot setups (deterministic scenes for screenshots) ---------- */
+function setupShot(name) {
+  rng = mulberry32(seed);
+  S.phase = 'idle';
+  $('titleScreen').classList.add('hidden');
+  if (name === 'start') {
+    S.phase = 'title';
+    $('titleScreen').classList.remove('hidden');
+    return;
+  }
+  if (name === 'build') {
+    S.money = 600; S.day = 1; S.rep = 50;
+    S.plots[0].building = makeBuilding('snack');
+    S.plots[1].building = makeBuilding('tea');
+    S.selected = 2; S.tab = 'build';
+    log('🏗️ <b>小吃摊</b>开张了！花了 $150，在 1 号地块。');
+    log('🏗️ <b>奶茶铺</b>开张了！花了 $400，在 2 号地块。');
+    return;
+  }
+  if (name === 'play') {
+    S.money = 1240; S.day = 6; S.rep = 68; S.servedToday = 23;
+    S.plots[0].building = makeBuilding('snack'); S.plots[0].building.level = 2; S.plots[0].building.earned = 96; S.plots[0].building.served = 9;
+    S.plots[1].building = makeBuilding('tea'); S.plots[1].building.earned = 120; S.plots[1].building.served = 8;
+    S.plots[2].building = makeBuilding('ring'); S.plots[2].building.earned = 66; S.plots[2].building.served = 3;
+    S.plots[3].building = makeBuilding('noodle'); S.plots[3].building.level = 1; S.plots[3].building.earned = 114; S.plots[3].building.served = 3;
+    S.plots[0].building.serving = []; S.plots[0].building.queue = [];
+    S.phase = 'open'; S.dayTime = 38; S.incomeToday = 396; S.tipsToday = 18;
+    var spots = [
+      { emoji: '🧑', x: 30, y: 52, state: 'walk', target: 0, destX: 24, patience: 24, maxPatience: 30 },
+      { emoji: '👩', x: 52, y: 30, state: 'queue', target: 1, destX: 49, patience: 18, maxPatience: 30 },
+      { emoji: '👨', x: 49, y: 30, state: 'queue', target: 1, destX: 49, patience: 12, maxPatience: 30 },
+      { emoji: '👵', x: 70, y: 52, state: 'walk', target: 2, destX: 62, patience: 26, maxPatience: 30 },
+      { emoji: '👧', x: 74, y: 30, state: 'eating', target: 2, destX: 62, patience: 28, maxPatience: 30 },
+      { emoji: '🧔', x: 88, y: 52, state: 'walk', target: 3, destX: 87, patience: 22, maxPatience: 30 },
+      { emoji: '👱‍♀️', x: 12, y: 52, state: 'walk', target: 0, destX: 24, patience: 27, maxPatience: 30 },
+    ];
+    spots.forEach(function (sp) {
+      var c = { id: ++S.cid, emoji: sp.emoji, name: pick(STAFF_NAMES), x: sp.x, y: sp.y, speed: 11,
+        state: sp.state, target: sp.target, destX: sp.destX, patience: sp.patience, maxPatience: sp.maxPatience, paidPop: 0, popT: 0 };
+      S.customers.push(c);
+      var bd = S.plots[sp.target].building;
+      if (sp.state === 'queue') bd.queue.push(c);
+      if (sp.state === 'eating') { bd.serving.push(c); bd.serveT = 2.1; bd.staff[0].busy = true; }
+    });
+    log('🌙 第 6 天开市了！顾客开始进场……');
+    log('💰 有顾客在面馆消费了 $38！');
+    log('💰 有顾客在奶茶铺消费了 $15！');
+    return;
+  }
+  if (name === 'summary') {
+    S.money = 1860; S.day = 6; S.rep = 71; S.servedToday = 31; S.lostToday = 2;
+    S.plots[0].building = makeBuilding('snack'); S.plots[0].building.level = 2; S.plots[0].building.earned = 144;
+    S.plots[1].building = makeBuilding('tea'); S.plots[1].building.earned = 180;
+    S.plots[2].building = makeBuilding('ring'); S.plots[2].building.earned = 132;
+    S.plots[3].building = makeBuilding('noodle'); S.plots[3].building.earned = 190;
+    S.lastSummary = { day: 6, income: 628, tips: 18, upkeep: 67, net: 579, served: 31, lost: 2, rep: 71,
+      per: { snack: { income: 144, served: 12 }, tea: { income: 180, served: 12 }, ring: { income: 132, served: 6 }, noodle: { income: 190, served: 5 } } };
+    S.phase = 'summary';
+    showSummary();
+    return;
+  }
+}
+
+/* ---------- init ---------- */
+function init() {
+  S = newState();
+  for (var i = 0; i < 8; i++) S.plots.push(newPlot());
+  try { S.best = parseInt(localStorage.getItem('night-market-tycoon-best') || '0', 10) || 0; } catch (e) {}
+  if (S.best > 0) $('bestLine').textContent = '🏆 历史最佳净资产：' + fmt(S.best);
+  log('🌃 欢迎来到城隍庙夜市！先点一个空地块，盖你的第一个摊位。');
+  log('🎯 目标：30 天内净资产达到 $5,000，成为夜市大王。');
+
+  $('btnStart').addEventListener('click', function () {
+    $('titleScreen').classList.add('hidden');
+    S.phase = 'idle'; sfx.pop(); renderAll();
+  });
+  $('btnDay').addEventListener('click', function () {
+    if (S.phase === 'open') endDay(false); else startDay();
+  });
+  $('btnSpeed').addEventListener('click', function () {
+    S.speed = S.speed === 1 ? 2 : 1; renderTop();
+  });
+  $('btnNextDay').addEventListener('click', nextDay);
+  $('btnAgain').addEventListener('click', function () { location.reload(); });
+  $('btnRestart').addEventListener('click', function () {
+    if (confirm('重新开始？当前进度会丢失。')) location.reload();
+  });
+  $('btnSound').addEventListener('click', function () {
+    S.muted = !S.muted;
+    $('btnSound').textContent = S.muted ? '🔇' : '🔊';
+  });
+  $('btnHelp').addEventListener('click', function () { $('helpScreen').classList.remove('hidden'); });
+  $('btnCloseHelp').addEventListener('click', function () { $('helpScreen').classList.add('hidden'); });
+  document.querySelectorAll('#tabs button').forEach(function (t) {
+    t.addEventListener('click', function () { S.tab = t.dataset.tab; renderAll(); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === ' ') { e.preventDefault(); if (S.phase === 'open') endDay(false); else if (S.phase === 'idle') startDay(); }
+    else if (e.key === 'Escape') { S.selected = -1; renderAll(); }
+    else if (e.key >= '1' && e.key <= '4') {
+      if (S.selected >= 0 && !S.plots[S.selected].building) buildOnSelected(BUILD_ORDER[parseInt(e.key, 10) - 1]);
+    }
+    else if (e.key === 'm' || e.key === 'M') { $('btnSound').click(); }
+  });
+
+  var shot = null;
+  try { shot = new URLSearchParams(location.search).get('shot'); } catch (e) {}
+  if (shot) { setupShot(shot); renderAll(); }
+  else { renderAll(); }
+}
+
+/* handle for automated testing */
+window.__game = {
+  state: function () { return S; },
+  build: buildOnSelected, select: selectPlot, startDay: startDay, endDay: endDay,
+  BUILDINGS: BUILDINGS,
+};
+
+init();
+</script>
+</body>
+</html>
