@@ -39,39 +39,121 @@
   .iconbtn:hover{border-color:var(--gold);}
   /* ---------- main layout ---------- */
   #main{flex:1; display:flex; gap:12px; min-height:0;}
-  #market{flex:1; position:relative; background:
-      linear-gradient(180deg,#241a3e 0%, #1a1330 60%, #17102a 100%);
-    border:1px solid var(--line); border-radius:16px; overflow:hidden; min-width:0;}
+  #market{flex:1; position:relative;
+    --night:0.08;
+    --sky-top:#3a2760; --sky-mid:#281b47; --sky-bot:#1f1438;
+    --walk-top:#2b1f48; --walk-bot:#161026;
+    background:linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 60%, var(--sky-bot) 100%);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden; min-width:0;
+    transition:border-color .4s;}
+  #stars{position:absolute; left:0; right:0; top:0; height:120px; pointer-events:none; z-index:1;
+    opacity:calc(var(--night, 0) * 0.9);
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 22%, #fff8d6 90%, transparent),
+      radial-gradient(1.5px 1.5px at 19% 40%, #d8e8ff 90%, transparent),
+      radial-gradient(2px 2px at 31% 16%, #fff3b0 90%, transparent),
+      radial-gradient(1.5px 1.5px at 44% 34%, #ffffff 90%, transparent),
+      radial-gradient(2px 2px at 58% 18%, #ffeaa7 90%, transparent),
+      radial-gradient(1.5px 1.5px at 67% 44%, #d8e8ff 90%, transparent),
+      radial-gradient(2px 2px at 79% 24%, #fff8d6 90%, transparent),
+      radial-gradient(1.5px 1.5px at 91% 38%, #ffffff 90%, transparent);
+    animation:starTwinkle 3.2s ease-in-out infinite alternate;}
+  @keyframes starTwinkle{from{filter:brightness(.75);} to{filter:brightness(1.25);}}
+  #nightVeil{position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:radial-gradient(ellipse at 50% 45%, rgba(6,4,18,.12) 0%, rgba(4,2,14,.58) 100%);
+    opacity:var(--night, 0);}
+  #stringLights{position:absolute; left:18px; right:18px; top:50px; height:18px; display:flex;
+    align-items:center; justify-content:space-around; pointer-events:none; z-index:2;}
+  #stringLights::before{content:""; position:absolute; left:0; right:0; top:7px; height:1px;
+    background:rgba(255,215,130, calc(0.15 + var(--night, 0) * 0.35));}
+  #stringLights i{display:block; width:7px; height:7px; border-radius:50%; font-style:normal;
+    background:var(--lc, #ffd166);
+    opacity:calc(0.22 + var(--night, 0) * 0.78);
+    box-shadow:0 0 calc(4px + var(--night, 0) * 12px) var(--lc, #ffd166),
+               0 0 calc(var(--night, 0) * 22px) var(--lc, #ffd166);}
   #skyline{position:absolute; left:0; right:0; top:0; height:64px; display:flex;
-    align-items:flex-end; justify-content:space-around; opacity:.9; pointer-events:none;
-    font-size:34px; letter-spacing:6px; padding:0 20px;}
-  #skyline span{filter:drop-shadow(0 0 8px rgba(255,195,18,.35));}
-  #marketTitle{position:absolute; top:8px; left:14px; font-size:13px; color:var(--muted); letter-spacing:2px; z-index:3;}
-  #dayPhase{position:absolute; top:8px; right:14px; font-size:13px; color:var(--gold); z-index:3; font-weight:700;}
-  #plots{position:absolute; left:16px; right:16px; top:70px; bottom:118px;
+    align-items:flex-end; justify-content:space-around; opacity:.92; pointer-events:none;
+    font-size:34px; letter-spacing:6px; padding:0 20px; z-index:2;}
+  #skyline span{filter:drop-shadow(0 0 calc(6px + var(--night, 0) * 14px) rgba(255,195,18, calc(0.32 + var(--night, 0) * 0.65)));}
+  #marketTitle{position:absolute; top:8px; left:14px; font-size:13px; color:var(--muted); letter-spacing:2px; z-index:4;}
+  #dayPhase{position:absolute; top:8px; right:14px; font-size:13px; color:var(--gold); z-index:4; font-weight:700;
+    text-shadow:0 0 10px rgba(255,195,18,.35);}
+  #pauseBanner{position:absolute; left:50%; top:12px; transform:translateX(-50%); z-index:12;
+    pointer-events:none; padding:5px 16px; border-radius:99px;
+    background:rgba(18,12,34,.88); border:1.5px solid var(--gold); color:var(--gold);
+    font-size:13px; font-weight:800; letter-spacing:1px;
+    box-shadow:0 6px 24px rgba(0,0,0,.55), 0 0 18px rgba(255,195,18,.3);
+    transition:opacity .2s, transform .2s;}
+  #pauseBanner.hidden{opacity:0; transform:translateX(-50%) translateY(-8px);}
+  #plots{position:absolute; left:16px; right:16px; top:70px; bottom:118px; z-index:3;
     display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:1fr 1fr; gap:12px;}
   .plot{position:relative; border:2px dashed #4a3d73; border-radius:14px; cursor:pointer;
     background:rgba(255,255,255,.03); display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:2px; transition:all .15s; overflow:hidden;}
+    justify-content:center; gap:2px; transition:border-color .15s, background .15s, box-shadow .25s; overflow:hidden;}
   .plot:hover{border-color:var(--gold); background:rgba(255,195,18,.06);}
-  .plot.selected{border-color:var(--gold); border-style:solid; box-shadow:0 0 0 3px rgba(255,195,18,.25), 0 0 22px rgba(255,195,18,.25);}
+  .plot.selected{border-color:var(--gold); border-style:solid; box-shadow:0 0 0 3px rgba(255,195,18,.28), 0 0 22px rgba(255,195,18,.28);}
+  .plot.pulse-guide{animation:plotGuidePulse 2s ease-in-out infinite;}
+  .plot.pulse-guide .plus{animation:plusPulse 2s ease-in-out infinite;}
+  .plot.selected:not(.built){animation:plotSelectPulse 1.25s ease-in-out infinite;}
+  .plot.just-built{animation:plotBuiltPop .55s cubic-bezier(.22,1.35,.36,1);}
+  .plot .build-ripple{position:absolute; inset:0; border-radius:12px; pointer-events:none;
+    border:3px solid var(--gold); animation:plotBuiltRing .85s ease-out forwards;}
+  @keyframes plotGuidePulse{
+    0%,100%{border-color:#5a4a8d; box-shadow:0 0 0 0 rgba(255,195,18,0);}
+    50%{border-color:rgba(255,195,18,.78); box-shadow:0 0 16px rgba(255,195,18,.22), inset 0 0 12px rgba(255,195,18,.08);}
+  }
+  @keyframes plusPulse{
+    0%,100%{transform:scale(1); color:#7d6cb3;}
+    50%{transform:scale(1.14); color:var(--gold);}
+  }
+  @keyframes plotSelectPulse{
+    0%,100%{box-shadow:0 0 0 2px rgba(255,195,18,.35), 0 0 16px rgba(255,195,18,.25); background:rgba(255,195,18,.06);}
+    50%{box-shadow:0 0 0 6px rgba(255,195,18,.42), 0 0 30px rgba(255,195,18,.48); background:rgba(255,195,18,.13);}
+  }
+  @keyframes plotBuiltPop{
+    0%{transform:scale(.92);}
+    45%{transform:scale(1.04);}
+    100%{transform:scale(1);}
+  }
+  @keyframes plotBuiltRing{
+    0%{opacity:1; transform:scale(.92); box-shadow:0 0 0 0 rgba(255,195,18,.75);}
+    100%{opacity:0; transform:scale(1.08); box-shadow:0 0 26px 8px rgba(255,195,18,0);}
+  }
   .plot .plus{font-size:34px; color:#6b5b9e; line-height:1;}
   .plot .hint{font-size:12px; color:#8a7cb5;}
-  .plot.built{border-style:solid; border-color:#54467f; background:var(--panel2); cursor:pointer;}
+  .plot.built{border-style:solid; border-color:#54467f; background:var(--panel2); cursor:pointer;
+    box-shadow:0 0 calc(var(--night, 0) * 20px) rgba(255,195,18, calc(var(--night, 0) * 0.28)),
+               inset 0 0 calc(var(--night, 0) * 26px) rgba(255,212,120, calc(var(--night, 0) * 0.14));}
+  .plot.built::before{content:""; position:absolute; left:0; right:0; top:0; height:3px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, var(--stall-color, var(--gold)), transparent);
+    opacity:calc(0.25 + var(--night, 0) * 0.75);
+    box-shadow:0 2px calc(6px + var(--night, 0) * 14px) var(--stall-color, var(--gold));}
+  .plot.built::after{content:""; position:absolute; left:10%; right:10%; top:0; height:54%; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 0%, rgba(255,215,130, calc(var(--night, 0) * 0.22)) 0%, transparent 72%);}
   .plot.built:hover{border-color:var(--gold);}
-  .plot .bicon{font-size:44px; line-height:1; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));}
-  .plot .bname{font-size:14px; font-weight:700;}
-  .plot .blvl{font-size:11px; color:var(--gold); letter-spacing:1px;}
-  .plot .bmeta{font-size:11px; color:var(--muted);}
+  .plot.built.selected{border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(255,195,18,.28), 0 0 24px rgba(255,195,18,.35);}
+  .plot .bicon{font-size:44px; line-height:1; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)); position:relative; z-index:1;}
+  .plot .bname{font-size:14px; font-weight:700; position:relative; z-index:1;}
+  .plot .blvl{font-size:11px; color:var(--gold); letter-spacing:1px; position:relative; z-index:1;}
+  .plot .bmeta{font-size:11px; color:var(--muted); position:relative; z-index:1;}
   .plot .queue{position:absolute; top:6px; right:8px; background:#0d0a18; border:1px solid var(--line);
-    border-radius:99px; font-size:11px; padding:1px 8px; color:var(--blue);}
-  .plot .staffdot{position:absolute; top:6px; left:8px; font-size:15px;}
-  .plot .qbar{position:absolute; left:10px; right:10px; bottom:8px; height:5px; background:#0d0a18; border-radius:99px; overflow:hidden;}
+    border-radius:99px; font-size:11px; padding:1px 8px; color:var(--blue); z-index:2;}
+  .plot .staffdot{position:absolute; top:6px; left:6px; display:flex; align-items:center; gap:3px; z-index:2;}
+  .st{display:inline-flex; align-items:center; gap:1px; padding:1px 5px; border-radius:99px;
+    font-size:12px; line-height:1.15; border:1px solid transparent; transition:background .2s, border-color .2s, opacity .2s;}
+  .st.st-busy{background:rgba(46,213,115,.22); border-color:rgba(46,213,115,.8);
+    box-shadow:0 0 8px rgba(46,213,115,.45); animation:staffWork .65s ease-in-out infinite alternate;}
+  .st.st-idle{background:rgba(13,10,24,.68); border-color:#3a2f5c; opacity:.55; filter:saturate(.35);}
+  .st .st-ind{font-size:9px; line-height:1;}
+  @keyframes staffWork{from{transform:translateY(0) scale(1);} to{transform:translateY(-2px) scale(1.06);}}
+  .plot .qbar{position:absolute; left:10px; right:10px; bottom:8px; height:5px; background:#0d0a18; border-radius:99px; overflow:hidden; z-index:2;}
   .plot .qbar i{display:block; height:100%; background:var(--green); width:0%;}
   /* walkway */
-  #walkway{position:absolute; left:0; right:0; bottom:0; height:104px;
-    background:linear-gradient(180deg,#241a3e,#120d20);
-    border-top:2px solid #3a2f5c;}
+  #walkway{position:absolute; left:0; right:0; bottom:0; height:104px; z-index:2;
+    background:linear-gradient(180deg, var(--walk-top), var(--walk-bot));
+    border-top:2px solid #3a2f5c;
+    box-shadow:inset 0 14px 26px -10px rgba(255,195,18, calc(var(--night, 0) * 0.28));}
   #walkway::before{content:""; position:absolute; left:0; right:0; top:34px;
     border-top:2px dashed #4a3d73;}
   #walkway::after{content:"🚶 顾客通道 · 顾客会自己走进有空位的摊位消费"; position:absolute; left:14px; top:6px;
@@ -98,6 +180,11 @@
   .bcard{background:var(--panel2); border:1px solid var(--line); border-radius:12px;
     padding:10px 12px; margin-bottom:10px; cursor:pointer; transition:all .12s;}
   .bcard:hover{border-color:var(--gold);}
+  .bcard.ready-pulse{animation:cardBuildPulse 1.8s ease-in-out infinite;}
+  @keyframes cardBuildPulse{
+    0%,100%{border-color:var(--line); box-shadow:0 0 0 0 rgba(255,195,18,0);}
+    50%{border-color:rgba(255,195,18,.8); box-shadow:0 0 14px rgba(255,195,18,.22);}
+  }
   .bcard.disabled{opacity:.45; cursor:not-allowed;}
   .bcard .row1{display:flex; align-items:center; gap:8px;}
   .bcard .ic{font-size:28px;}
@@ -111,11 +198,18 @@
     cursor:pointer; color:#1a1330;}
   .btn.gold{background:var(--gold);} .btn.green{background:var(--green);} .btn.red{background:var(--red); color:#fff;}
   .btn.ghost{background:#332a52; color:var(--text); border:1px solid var(--line);}
+  .btn.fast2{background:#2d3b66; color:var(--blue); border:1px solid var(--blue);}
+  .btn.fast3{background:#4d2c5e; color:var(--gold); border:1px solid var(--gold);}
   .btn:disabled{opacity:.4; cursor:not-allowed;}
   .btn.big{padding:13px 6px; font-size:16px;}
   .staffrow,.custrow{display:flex; align-items:center; gap:10px; background:var(--panel2);
     border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:13px;}
-  .staffrow .av,.custrow .av{font-size:22px;}
+  .staffrow .av,.custrow .av{font-size:22px; display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:10px; position:relative;}
+  .staffrow .av.busy{background:rgba(46,213,115,.18); border:1px solid rgba(46,213,115,.65);
+    box-shadow:0 0 10px rgba(46,213,115,.3);}
+  .staffrow .av.idle{background:rgba(13,10,24,.5); border:1px solid #3a2f5c; opacity:.6; filter:saturate(.35);}
+  .staffrow .av .av-ind{position:absolute; right:-3px; bottom:-3px; font-size:11px; line-height:1;}
   .staffrow .who,.custrow .who{flex:1; line-height:1.5;}
   .staffrow .who small,.custrow .who small{display:block; color:var(--muted); font-size:11px;}
   .tag{font-size:11px; padding:2px 8px; border-radius:99px; background:#0d0a18; border:1px solid var(--line);}
@@ -153,6 +247,25 @@
     background:rgba(0,0,0,.25); border-radius:12px; padding:12px 16px; margin:0 0 18px;}
   .howto b{color:var(--text);}
   #err{position:fixed; left:8px; bottom:8px; z-index:99; color:#ff6b81; font-size:11px; display:none;}
+  /* ---------- celebration toast ---------- */
+  #toastWrap{position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:80;
+    display:flex; flex-direction:column; align-items:center; gap:10px; pointer-events:none;
+    width:min(460px, 92vw);}
+  .toast{pointer-events:auto; cursor:pointer; width:100%;
+    background:linear-gradient(135deg, #3b2461 0%, #241642 58%, #41275e 100%);
+    border:2px solid var(--gold); border-radius:16px; padding:13px 18px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 12px 36px rgba(0,0,0,.65), 0 0 28px rgba(255,195,18,.42);
+    animation:toastIn .42s cubic-bezier(.22,1.25,.36,1) forwards;}
+  .toast.out{animation:toastOut .35s ease forwards;}
+  .toast .t-ic{font-size:32px; line-height:1; flex:none; filter:drop-shadow(0 0 10px rgba(255,195,18,.55));}
+  .toast .t-body{flex:1; min-width:0; text-align:left;}
+  .toast .t-title{font-size:16px; font-weight:900; color:var(--gold); letter-spacing:.5px;}
+  .toast .t-desc{font-size:12px; color:var(--text); margin-top:2px; line-height:1.45; opacity:.92;}
+  .toast .t-spark{font-size:18px; flex:none; animation:sparkleSpin 1.4s ease-in-out infinite alternate;}
+  @keyframes toastIn{from{opacity:0; transform:translateY(-20px) scale(.92);} to{opacity:1; transform:translateY(0) scale(1);}}
+  @keyframes toastOut{from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-14px) scale(.96);}}
+  @keyframes sparkleSpin{from{transform:scale(.9) rotate(-8deg);} to{transform:scale(1.15) rotate(8deg);}}
   @media (max-width:900px){
     #side{width:270px;} #logo{font-size:20px;} .stat{min-width:96px; padding:4px 10px;} .stat .v{font-size:16px;}
   }
@@ -174,9 +287,17 @@
 
   <div id="main">
     <div id="market">
+      <div id="stars"></div>
+      <div id="nightVeil"></div>
       <div id="skyline"><span>🏮</span><span>🌆</span><span>🎡</span><span>🏮</span><span>🌃</span><span>🏮</span></div>
+      <div id="stringLights">
+        <i style="--lc:#ffd166"></i><i style="--lc:#ff9f43"></i><i style="--lc:#f368e0"></i><i style="--lc:#ffd166"></i>
+        <i style="--lc:#48dbfb"></i><i style="--lc:#ffd166"></i><i style="--lc:#ff9f43"></i><i style="--lc:#f368e0"></i>
+        <i style="--lc:#ffd166"></i><i style="--lc:#48dbfb"></i><i style="--lc:#ffd166"></i><i style="--lc:#ff9f43"></i>
+      </div>
       <div id="marketTitle">📍 城隍庙夜市 · 8 个摊位</div>
-      <div id="dayPhase">🌙 尚未开市</div>
+      <div id="dayPhase">🌇 准备开市</div>
+      <div id="pauseBanner" class="hidden">⏸️ 已暂停 · 按 P 或点「继续」恢复营业</div>
       <div id="plots"></div>
       <div id="walkway"></div>
     </div>
@@ -194,7 +315,8 @@
 
   <div id="bottombar">
     <button class="btn gold big" id="btnDay" style="flex:0 0 170px;">🌙 开市营业</button>
-    <button class="btn ghost" id="btnSpeed" style="flex:0 0 74px;">⏩ 1x</button>
+    <button class="btn ghost" id="btnPause" style="flex:0 0 92px;" title="暂停/继续营业 (P)" disabled>⏸️ 暂停</button>
+    <button class="btn ghost" id="btnSpeed" style="flex:0 0 76px;" title="切换倍速 (1x / 2x / 3x)">⏩ 1x</button>
     <div id="dayProgress"><div id="dayFill"></div></div>
     <div id="clock">⏳ 今天还未开始</div>
   </div>
@@ -212,7 +334,7 @@
       💰 顾客进店消费就赚钱，摊位可以<b>升级</b>，还能<b>雇帮手</b>加快上菜<br>
       🌙 点<b>「开市营业」</b>开始一天，点<b>「打烊结算」</b>看今天赚了多少<br>
       ⭐ 顾客等太久会生气走人，口碑掉了客人就少了<br>
-      ⌨️ 快捷键：<b>空格</b> 开市/打烊，<b>1–4</b> 快速建造，<b>Esc</b> 取消选择
+      ⌨️ 快捷键：<b>空格</b> 开市/打烊，<b>P</b> 暂停/继续，<b>1–4</b> 快速建造，<b>Esc</b> 取消选择
     </div>
     <button class="btn gold big" id="btnStart" style="width:100%;">🎉 开始摆摊</button>
     <p class="sub" id="bestLine" style="margin:12px 0 0; font-size:12px;"></p>
@@ -250,12 +372,13 @@
       🌙 <b>一天：</b>开市后顾客陆续进场，75 秒后自动打烊，也可以随时手动打烊结算。<br>
       💸 <b>结算：</b>每天扣摊位维护费和员工工资，净赚多少一目了然。<br>
       👑 <b>胜利：</b>30 天内净资产 ≥ $5,000 即加冕夜市大王；钱不够还不上、倒欠超过 $200 就破产了。<br>
-      ⌨️ <b>快捷键：</b>空格 开市/打烊，1–4 快速建造，Esc 取消选择，M 静音。
+      ⌨️ <b>快捷键：</b>空格 开市/打烊，P 暂停/继续，1–4 快速建造，Esc 取消选择，M 静音。
     </div>
     <button class="btn gold big" id="btnCloseHelp" style="width:100%;">知道了</button>
   </div>
 </div>
 
+<div id="toastWrap"></div>
 <p id="err"></p>
 <script>
 "use strict";
@@ -307,14 +430,17 @@ var HELPER_WAGE = 40;        // per day
 
 /* ---------- state ---------- */
 var S = null;
+var isShotMode = false;
+var panelRefreshT = 0;
 function newState() {
   return {
     money: 600, day: 1, rep: 50, phase: 'title', // title | idle | open | summary | over
-    speed: 1, muted: false, selected: -1, tab: 'build',
+    speed: 1, paused: false, muted: false, selected: -1, tab: 'build',
     dayTime: 0, spawnT: 0, servedToday: 0, lostToday: 0,
     incomeToday: 0, tipsToday: 0, servedTotal: 0,
     plots: [], customers: [], log: [], cid: 0,
     perBuilding: {}, // key -> {income, served}
+    milestones: { nw1000: false, nw2500: false, nw4000: false, rep80: false },
     best: 0,
   };
 }
@@ -369,7 +495,94 @@ var sfx = {
   build: function () { beep(220, 0.1, 'square', 0.05); setTimeout(function () { beep(330, 0.12, 'square', 0.05); }, 90); },
   bad: function () { beep(160, 0.2, 'sawtooth', 0.05); },
   pop: function () { beep(520, 0.07, 'sine', 0.05); },
+  celebrate: function () {
+    beep(523, 0.12, 'triangle', 0.07);
+    setTimeout(function () { beep(659, 0.12, 'triangle', 0.07); }, 90);
+    setTimeout(function () { beep(784, 0.14, 'triangle', 0.07); }, 180);
+    setTimeout(function () { beep(1046, 0.26, 'sine', 0.08); }, 270);
+  },
 };
+
+/* ---------- milestones & celebration toast ---------- */
+var MILESTONES = [
+  { id: 'nw1000', check: function () { return netWorth() >= 1000; }, icon: '🎉',
+    title: '净资产突破 $1,000！', desc: '城隍庙夜市初具规模，继续扩张摊位吧！',
+    log: '🎉 <b>里程碑庆祝：</b>净资产突破 <b>$1,000</b>！' },
+  { id: 'nw2500', check: function () { return netWorth() >= 2500; }, icon: '🏆',
+    title: '净资产突破 $2,500！', desc: '目标已经过半，整条夜市的人气都在升温！',
+    log: '🏆 <b>里程碑庆祝：</b>净资产突破 <b>$2,500</b>！' },
+  { id: 'nw4000', check: function () { return netWorth() >= 4000; }, icon: '👑',
+    title: '净资产突破 $4,000！', desc: '离 $5,000 夜市大王只差临门一脚！',
+    log: '👑 <b>里程碑庆祝：</b>净资产突破 <b>$4,000</b>！' },
+  { id: 'rep80', check: function () { return S.rep >= 80; }, icon: '⭐',
+    title: '口碑达到 80 以上！', desc: '全城食客慕名而来，夜市彻底火出圈啦！',
+    log: '⭐ <b>里程碑庆祝：</b>口碑达到 <b>80</b> 以上，人气爆棚！' },
+];
+
+function showToast(icon, title, desc) {
+  var wrap = $('toastWrap');
+  if (!wrap) return;
+  var el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML =
+    '<span class="t-ic">' + icon + '</span>' +
+    '<div class="t-body"><div class="t-title">' + title + '</div><div class="t-desc">' + desc + '</div></div>' +
+    '<span class="t-spark">✨</span>';
+  var removed = false;
+  function dismiss() {
+    if (removed) return;
+    removed = true;
+    el.classList.add('out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 360);
+  }
+  el.addEventListener('click', dismiss);
+  wrap.appendChild(el);
+  setTimeout(dismiss, 4600);
+}
+
+function checkMilestones() {
+  if (isShotMode || !S || S.phase === 'title' || S.phase === 'over') return;
+  MILESTONES.forEach(function (m) {
+    if (!S.milestones[m.id] && m.check()) {
+      S.milestones[m.id] = true;
+      showToast(m.icon, m.title, m.desc);
+      log(m.log);
+      sfx.celebrate();
+    }
+  });
+}
+
+/* ---------- day / night visuals ---------- */
+function lerpRgb(a, b, t) {
+  return 'rgb(' +
+    Math.round(a[0] + (b[0] - a[0]) * t) + ',' +
+    Math.round(a[1] + (b[1] - a[1]) * t) + ',' +
+    Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+}
+function formatMarketClock(p) {
+  var mins = Math.round(p * 420); // 17:00 -> 24:00 (7 hours)
+  var total = 17 * 60 + mins;
+  var hh = Math.floor(total / 60);
+  var mm = Math.floor((total % 60) / 5) * 5;
+  return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function updateDayNight() {
+  var m = $('market');
+  if (!m) return;
+  var night = 0.06;
+  if (S.phase === 'open') {
+    var p = Math.max(0, Math.min(1, S.dayTime / DAY_LEN));
+    night = Math.min(1, 0.06 + Math.pow(p, 0.85) * 0.94);
+  } else if (S.phase === 'summary' || S.phase === 'over') {
+    night = 0.92;
+  }
+  m.style.setProperty('--night', night.toFixed(3));
+  m.style.setProperty('--sky-top', lerpRgb([74, 42, 92], [11, 8, 25], night));
+  m.style.setProperty('--sky-mid', lerpRgb([46, 30, 78], [8, 6, 19], night));
+  m.style.setProperty('--sky-bot', lerpRgb([33, 21, 58], [5, 4, 13], night));
+  m.style.setProperty('--walk-top', lerpRgb([46, 33, 76], [18, 13, 34], night));
+  m.style.setProperty('--walk-bot', lerpRgb([25, 17, 42], [8, 6, 16], night));
+}
 
 /* ---------- log ---------- */
 function log(msg) {
@@ -381,51 +594,156 @@ function log(msg) {
 
 /* ---------- rendering ---------- */
 function renderTop() {
+  updateDayNight();
   $('money').textContent = fmt(S.money);
   $('day').innerHTML = '第 ' + S.day + ' 天 <small>/ ' + GOAL_DAYS + ' 天</small>';
   $('rep').textContent = Math.round(S.rep);
   $('served').innerHTML = S.servedToday + ' <small>人</small>';
   $('goalfill').style.width = Math.min(100, (netWorth() / GOAL_MONEY) * 100) + '%';
-  $('dayPhase').textContent =
-    S.phase === 'open' ? '🌙 营业中 · 第 ' + S.day + ' 天' :
-    S.phase === 'idle' ? '🌇 准备开市 · 第 ' + S.day + ' 天' : '🌙 尚未开市';
+  if (S.phase === 'open') {
+    var p = Math.max(0, Math.min(1, S.dayTime / DAY_LEN));
+    var clk = formatMarketClock(p);
+    var stage = p < 0.25 ? '🌇 傍晚开市' : p < 0.55 ? '🌆 华灯初上' : p < 0.85 ? '🌃 夜市高峰' : '🌙 深夜将烊';
+    $('dayPhase').textContent = (S.paused ? '⏸️ 已暂停' : stage) + ' · ' + clk + ' · 第 ' + S.day + ' 天';
+  } else if (S.phase === 'idle') {
+    $('dayPhase').textContent = '🌇 准备开市 · 第 ' + S.day + ' 天';
+  } else {
+    $('dayPhase').textContent = '🌙 尚未开市';
+  }
   var btn = $('btnDay');
   if (S.phase === 'open') { btn.textContent = '🌆 打烊结算'; btn.className = 'btn red big'; btn.style.flex = '0 0 170px'; }
   else if (S.phase === 'idle') { btn.textContent = '🌙 开市营业'; btn.className = 'btn gold big'; btn.style.flex = '0 0 170px'; }
   else { btn.textContent = '🌙 开市营业'; btn.className = 'btn gold big'; btn.style.flex = '0 0 170px'; }
-  $('btnSpeed').textContent = '⏩ ' + S.speed + 'x';
+
+  var btnPause = $('btnPause');
+  btnPause.disabled = S.phase !== 'open';
+  if (S.phase === 'open' && S.paused) {
+    btnPause.textContent = '▶️ 继续';
+    btnPause.className = 'btn gold';
+  } else {
+    btnPause.textContent = '⏸️ 暂停';
+    btnPause.className = 'btn ghost';
+  }
+  btnPause.style.flex = '0 0 92px';
+  $('pauseBanner').classList.toggle('hidden', !(S.phase === 'open' && S.paused));
+
+  var btnSpeed = $('btnSpeed');
+  btnSpeed.textContent = '⏩ ' + S.speed + 'x';
+  btnSpeed.className = S.speed === 3 ? 'btn fast3' : S.speed === 2 ? 'btn fast2' : 'btn ghost';
+  btnSpeed.style.flex = '0 0 76px';
+
   $('dayFill').style.width = S.phase === 'open' ? Math.min(100, (S.dayTime / DAY_LEN) * 100) + '%' : '0%';
   $('clock').textContent = S.phase === 'open'
-    ? '⏳ 距打烊 ' + Math.max(0, Math.ceil(DAY_LEN - S.dayTime)) + ' 秒'
+    ? (S.paused ? '⏸️ 已暂停 · 距打烊 ' : '⏳ 距打烊 ') + Math.max(0, Math.ceil(DAY_LEN - S.dayTime)) + ' 秒'
     : S.phase === 'idle' ? '⏳ 点「开市营业」开始今天' : '⏳ 今天还未开始';
 }
 
 function renderPlots() {
   var wrap = $('plots');
-  wrap.innerHTML = '';
+  if (wrap.children.length !== S.plots.length) {
+    wrap.innerHTML = '';
+    S.plots.forEach(function (_, i) {
+      var d = document.createElement('div');
+      d.className = 'plot';
+      d.dataset.i = i;
+      d.addEventListener('click', function () { selectPlot(i); });
+      wrap.appendChild(d);
+    });
+  }
+  var canAffordAny = S.money >= BUILDINGS.snack.cost;
+  var noBuilt = builtPlots().length === 0;
+  var guideEmpty = !isShotMode && S.selected < 0 && S.tab === 'build' &&
+    (S.phase === 'idle' || S.phase === 'open') && canAffordAny && (noBuilt || S.phase === 'idle');
+
   S.plots.forEach(function (plot, i) {
-    var d = document.createElement('div');
-    d.className = 'plot' + (plot.building ? ' built' : '') + (S.selected === i ? ' selected' : '');
-    d.dataset.i = i;
+    var d = wrap.children[i];
+    d.classList.toggle('built', !!plot.building);
+    d.classList.toggle('selected', S.selected === i);
+    d.classList.toggle('pulse-guide', !plot.building && guideEmpty);
+
     if (!plot.building) {
-      d.innerHTML = '<div class="plus">＋</div><div class="hint">空地块 · 点击建造</div>';
+      if (d.dataset.struct !== 'empty') {
+        d.dataset.struct = 'empty';
+        d.style.removeProperty('--stall-color');
+        d.innerHTML = '<div class="plus">＋</div><div class="hint">空地块 · 点击建造</div>';
+      }
     } else {
       var bd = plot.building, b = BUILDINGS[bd.key];
       var q = bd.queue.length + bd.serving.length;
-      var staffIc = bd.staff.map(function (s) { return s.busy ? '🧑‍🍳' : '🧑‍🍳'; }).join('');
       var prog = bd.serving.length ? Math.round((1 - bd.serveT / serveTime(bd)) * 100) : 0;
-      d.innerHTML =
-        '<div class="staffdot" title="员工">' + staffIc + (bd.helper ? '＋🧑‍🍳' : '') + '</div>' +
-        '<div class="queue">👥 ' + q + '/' + bCap(bd) + '</div>' +
-        '<div class="bicon">' + b.icon + '</div>' +
-        '<div class="bname">' + b.name + '</div>' +
-        '<div class="blvl">' + '★'.repeat(bd.level) + '☆'.repeat(3 - bd.level) + ' Lv.' + bd.level + '</div>' +
-        '<div class="bmeta">' + fmt(bIncome(bd)) + '/客 · 今日赚 ' + fmt(bd.earned) + '</div>' +
-        (bd.serving.length ? '<div class="qbar"><i style="width:' + prog + '%"></i></div>' : '');
+      var structKey = bd.key + ':' + bd.level + ':' + (bd.helper ? 1 : 0);
+      d.style.setProperty('--stall-color', b.color);
+
+      if (d.dataset.struct !== structKey) {
+        d.dataset.struct = structKey;
+        var staffSpans = bd.staff.map(function (s, idx) {
+          return '<span class="st" data-st="' + idx + '"></span>';
+        }).join('') + (bd.helper ? '<span class="st" data-st="helper"></span>' : '');
+        d.innerHTML =
+          '<div class="staffdot">' + staffSpans + '</div>' +
+          '<div class="queue"></div>' +
+          '<div class="bicon">' + b.icon + '</div>' +
+          '<div class="bname">' + b.name + '</div>' +
+          '<div class="blvl">' + '★'.repeat(bd.level) + '☆'.repeat(3 - bd.level) + ' Lv.' + bd.level + '</div>' +
+          '<div class="bmeta"></div>' +
+          '<div class="qbar"><i></i></div>';
+      }
+
+      // update staff busy/idle indicators without resetting animations
+      var stNodes = d.querySelectorAll('.staffdot .st');
+      bd.staff.forEach(function (s, idx) {
+        var node = stNodes[idx];
+        if (!node) return;
+        var stateKey = s.busy ? '1' : '0';
+        if (node.dataset.busy !== stateKey) {
+          node.dataset.busy = stateKey;
+          node.className = 'st ' + (s.busy ? 'st-busy' : 'st-idle');
+          node.title = s.name + '（' + (s.busy ? '工作中' : '待命') + '）';
+          node.innerHTML = s.busy ? '🧑‍🍳<span class="st-ind">🔥</span>' : '🧑‍🍳<span class="st-ind">💤</span>';
+        }
+      });
+      if (bd.helper) {
+        var hNode = stNodes[bd.staff.length];
+        if (hNode) {
+          var hBusy = bd.serving.length > 0;
+          var hKey = hBusy ? '1' : '0';
+          if (hNode.dataset.busy !== hKey) {
+            hNode.dataset.busy = hKey;
+            hNode.className = 'st ' + (hBusy ? 'st-busy' : 'st-idle');
+            hNode.title = '帮手（' + (hBusy ? '工作中' : '待命') + '）';
+            hNode.innerHTML = hBusy ? '＋🧑‍🍳<span class="st-ind">🔥</span>' : '＋🧑‍🍳<span class="st-ind">💤</span>';
+          }
+        }
+      }
+
+      var qEl = d.querySelector('.queue');
+      if (qEl) qEl.textContent = '👥 ' + q + '/' + bCap(bd);
+      var mEl = d.querySelector('.bmeta');
+      if (mEl) mEl.textContent = fmt(bIncome(bd)) + '/客 · 今日赚 ' + fmt(bd.earned);
+      var qbar = d.querySelector('.qbar');
+      if (qbar) {
+        qbar.style.display = bd.serving.length ? 'block' : 'none';
+        var fill = qbar.firstChild;
+        if (fill) fill.style.width = prog + '%';
+      }
     }
-    d.addEventListener('click', function () { selectPlot(i); });
-    wrap.appendChild(d);
   });
+}
+
+function triggerBuildPulse(plotIdx) {
+  var wrap = $('plots');
+  var d = wrap && wrap.children[plotIdx];
+  if (!d) return;
+  d.classList.remove('just-built');
+  void d.offsetWidth;
+  d.classList.add('just-built');
+  var ripple = document.createElement('div');
+  ripple.className = 'build-ripple';
+  d.appendChild(ripple);
+  setTimeout(function () {
+    d.classList.remove('just-built');
+    if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+  }, 880);
 }
 
 function serveTime(bd) {
@@ -453,7 +771,7 @@ function renderBuildPanel(p) {
     BUILD_ORDER.forEach(function (k) {
       var b = BUILDINGS[k];
       var afford = S.money >= b.cost;
-      html += '<div class="bcard' + (afford ? '' : ' disabled') + '" data-build="' + k + '">' +
+      html += '<div class="bcard' + (afford ? ' ready-pulse' : ' disabled') + '" data-build="' + k + '">' +
         '<div class="row1"><span class="ic">' + b.icon + '</span><span class="nm">' + b.name + '</span>' +
         '<span class="cost">' + fmt(b.cost) + '</span></div>' +
         '<div class="desc">' + b.desc + '</div>' +
@@ -499,20 +817,22 @@ function renderStaffPanel(p) {
     if (!plot.building) return;
     var bd = plot.building, b = BUILDINGS[bd.key];
     bd.staff.forEach(function (s) {
-      rows.push({ icon: '🧑‍🍳', name: s.name, sub: b.name + ' · ' + (i + 1) + ' 号地块 · ' + s.role,
+      rows.push({ icon: '🧑‍🍳', busy: !!s.busy, name: s.name, sub: b.name + ' · ' + (i + 1) + ' 号地块 · ' + s.role,
         status: s.busy ? '工作中' : '待命', cls: s.busy ? 'work' : 'idle' });
     });
     if (bd.helper) {
-      rows.push({ icon: '🧑‍🍳', name: pickHelperName(i), sub: b.name + ' · ' + (i + 1) + ' 号地块 · 帮手（$40/天）',
-        status: bd.serving.length ? '工作中' : '待命', cls: bd.serving.length ? 'work' : 'idle' });
+      var hBusy = bd.serving.length > 0;
+      rows.push({ icon: '🧑‍🍳', busy: hBusy, name: pickHelperName(i), sub: b.name + ' · ' + (i + 1) + ' 号地块 · 帮手（$40/天）',
+        status: hBusy ? '工作中' : '待命', cls: hBusy ? 'work' : 'idle' });
     }
   });
   var wages = 0;
   S.plots.forEach(function (pl) { if (pl.building && pl.building.helper) wages += HELPER_WAGE; });
-  var html = '<p class="panelTitle">👥 全夜市共 <b>' + rows.length + ' 名员工</b>，帮手工资合计 <b>' + fmt(wages) + '/天</b>。<br>员工状态实时可见：上菜时显示「工作中」，空闲时「待命」。</p>';
+  var html = '<p class="panelTitle">👥 全夜市共 <b>' + rows.length + ' 名员工</b>，帮手工资合计 <b>' + fmt(wages) + '/天</b>。<br>员工状态实时可见：上菜时显示 🔥「工作中」，空闲时 💤「待命」。</p>';
   if (!rows.length) html += '<p class="panelTitle">还没有员工——先盖个摊位，摊位自带师傅。</p>';
   rows.forEach(function (r) {
-    html += '<div class="staffrow"><span class="av">' + r.icon + '</span><span class="who">' + r.name +
+    html += '<div class="staffrow"><span class="av ' + (r.busy ? 'busy' : 'idle') + '">' + r.icon +
+      '<span class="av-ind">' + (r.busy ? '🔥' : '💤') + '</span></span><span class="who">' + r.name +
       '<small>' + r.sub + '</small></span><span class="tag ' + r.cls + '">' + r.status + '</span></div>';
   });
   p.innerHTML = html;
@@ -569,11 +889,13 @@ function buildOnSelected(key) {
   if (S.selected < 0 || S.plots[S.selected].building) return;
   var b = BUILDINGS[key];
   if (S.money < b.cost) { sfx.bad(); log('💸 钱不够，' + b.name + '要 ' + fmt(b.cost) + '，你只有 ' + fmt(S.money) + '。'); return; }
+  var builtIdx = S.selected;
   S.money -= b.cost;
-  S.plots[S.selected].building = makeBuilding(key);
-  log('🏗️ <b>' + b.name + '</b>开张了！花了 ' + fmt(b.cost) + '，在 ' + (S.selected + 1) + ' 号地块。');
+  S.plots[builtIdx].building = makeBuilding(key);
+  log('🏗️ <b>' + b.name + '</b>开张了！花了 ' + fmt(b.cost) + '，在 ' + (builtIdx + 1) + ' 号地块。');
   sfx.build();
   renderAll();
+  triggerBuildPulse(builtIdx);
 }
 function upgradeSelected() {
   var plot = S.plots[S.selected];
@@ -628,7 +950,7 @@ function spawnCustomer() {
   var c = {
     id: ++S.cid, emoji: pick(CUST_EMOJI), name: pick(STAFF_NAMES),
     x: -3, y: 52, speed: rand(9, 14), state: 'walk', target: -1,
-    patience: rand(20, 30), maxPatience: 30, paidPop: 0, popT: 0,
+    patience: rand(20, 30), maxPatience: 30, paidPop: 0, popT: 0, payLeaveT: 0,
   };
   c.maxPatience = c.patience;
   if (open.length) {
@@ -665,9 +987,21 @@ function removeCustomer(c) {
 
 /* ---------- simulation tick ---------- */
 var lastT = 0;
+function togglePause() {
+  if (S.phase !== 'open') return;
+  S.paused = !S.paused;
+  sfx.pop();
+  log(S.paused ? '⏸️ 营业已暂停。' : '▶️ 营业继续！');
+  renderTop();
+  if (!S.paused) {
+    lastT = performance.now();
+    requestAnimationFrame(tick);
+  }
+}
 function tick(ts) {
-  if (S.phase !== 'open') { lastT = ts; return; }
-  var dt = Math.min(0.1, (ts - lastT) / 1000 || 0.016) * S.speed;
+  if (S.phase !== 'open' || S.paused) { lastT = ts; return; }
+  var rawDt = Math.min(0.1, (ts - lastT) / 1000 || 0.016);
+  var dt = rawDt * S.speed;
   lastT = ts;
   S.dayTime += dt;
 
@@ -706,6 +1040,9 @@ function tick(ts) {
         log('😠 一位顾客等太久，生气走了，口碑 -1。');
         removeCustomer(c); continue;
       }
+    } else if (c.state === 'paying') {
+      c.payLeaveT -= dt;
+      if (c.payLeaveT <= 0) c.state = 'leave';
     } else if (c.state === 'leave' || c.state === 'angry') {
       c.x += c.speed * dt * 1.4;
       if (c.x > 103) removeCustomer(c);
@@ -738,12 +1075,12 @@ function tick(ts) {
         S.servedToday++; S.servedTotal++;
         bd.earned += pay + tip; bd.served++;
         S.rep = Math.min(100, S.rep + 0.4);
-        done.state = 'paying'; done.paidPop = pay + tip; done.popT = 1.1;
+        done.state = 'paying'; done.paidPop = pay + tip; done.popT = 1.1; done.payLeaveT = 0.9;
         done.x = Math.min(98, done.x + 4);
-        setTimeout(function () { if (done.state === 'paying') done.state = 'leave'; }, 900);
         sfx.coin();
         var pb = S.perBuilding[bd.key] || (S.perBuilding[bd.key] = { income: 0, served: 0 });
         pb.income += pay + tip; pb.served++;
+        checkMilestones();
       }
     } else {
       bd.serveT = 0;
@@ -751,7 +1088,12 @@ function tick(ts) {
   });
 
   renderTop(); renderPlots(); renderCustomers();
-  if (S.phase === 'open') {
+  panelRefreshT += rawDt;
+  if (panelRefreshT >= 0.3) {
+    panelRefreshT = 0;
+    if (S.tab === 'staff' || S.tab === 'cust') renderPanel();
+  }
+  if (S.phase === 'open' && !S.paused) {
     if (S.dayTime >= DAY_LEN) endDay(true);
     else requestAnimationFrame(tick);
   }
@@ -766,7 +1108,7 @@ function startDay() {
     alert('先盖至少一个摊位再开市！点一个空地块开始建造。');
     return;
   }
-  S.phase = 'open'; S.dayTime = 0; S.spawnT = 0.5;
+  S.phase = 'open'; S.paused = false; S.dayTime = 0; S.spawnT = 0.5;
   S.incomeToday = 0; S.tipsToday = 0; S.servedToday = 0; S.lostToday = 0;
   S.perBuilding = {};
   S.plots.forEach(function (p) { if (p.building) { p.building.earned = 0; p.building.served = 0; } });
@@ -778,7 +1120,7 @@ function startDay() {
 }
 function endDay(auto) {
   if (S.phase !== 'open') return;
-  S.phase = 'summary';
+  S.phase = 'summary'; S.paused = false;
   // clear customers
   S.customers.slice().forEach(removeCustomer);
   S.plots.forEach(function (p) {
@@ -795,6 +1137,7 @@ function endDay(auto) {
   log((auto ? '🌆 时间到，' : '🌆 ') + '第 ' + S.day + ' 天打烊：收入 ' + fmt(S.incomeToday + S.tipsToday) +
     '，支出 ' + fmt(upkeep) + '，净' + (net >= 0 ? '赚 ' : '亏 ') + fmt(Math.abs(net)) + '。');
   sfx.coin();
+  checkMilestones();
   renderAll();
   showSummary();
 }
@@ -926,8 +1269,9 @@ function init() {
   $('btnDay').addEventListener('click', function () {
     if (S.phase === 'open') endDay(false); else startDay();
   });
+  $('btnPause').addEventListener('click', togglePause);
   $('btnSpeed').addEventListener('click', function () {
-    S.speed = S.speed === 1 ? 2 : 1; renderTop();
+    S.speed = S.speed >= 3 ? 1 : S.speed + 1; sfx.pop(); renderTop();
   });
   $('btnNextDay').addEventListener('click', nextDay);
   $('btnAgain').addEventListener('click', function () { location.reload(); });
@@ -945,6 +1289,7 @@ function init() {
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === ' ') { e.preventDefault(); if (S.phase === 'open') endDay(false); else if (S.phase === 'idle') startDay(); }
+    else if (e.key === 'p' || e.key === 'P') { if (S.phase === 'open') togglePause(); }
     else if (e.key === 'Escape') { S.selected = -1; renderAll(); }
     else if (e.key >= '1' && e.key <= '4') {
       if (S.selected >= 0 && !S.plots[S.selected].building) buildOnSelected(BUILD_ORDER[parseInt(e.key, 10) - 1]);
@@ -954,7 +1299,7 @@ function init() {
 
   var shot = null;
   try { shot = new URLSearchParams(location.search).get('shot'); } catch (e) {}
-  if (shot) { setupShot(shot); renderAll(); }
+  if (shot) { isShotMode = true; setupShot(shot); renderAll(); }
   else { renderAll(); }
 }
 
@@ -962,6 +1307,7 @@ function init() {
 window.__game = {
   state: function () { return S; },
   build: buildOnSelected, select: selectPlot, startDay: startDay, endDay: endDay,
+  togglePause: togglePause, checkMilestones: checkMilestones,
   BUILDINGS: BUILDINGS,
 };
 
